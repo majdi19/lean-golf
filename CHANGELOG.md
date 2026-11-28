@@ -1,5 +1,10 @@
 # Changelog
 
+## False statements reported by contributors
+
+- **Fixed** `minif2f-aime_1984_p5`. Require a > 0 and b > 0. Lean's Real.log (-x) = Real.log x, so a = -64, b = 8 satisfies both hypotheses with a * b = -512, and the old statement was false. Reported with a Lean disproof by @majdi19 in #51. [Evidence](https://github.com/rpinho/lean-golf/issues/51) · [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L43)
+- **Fixed** `minif2f-aime_1988_p3`. Require x > 1. With only x > 0, x = 1 satisfies both hypotheses because every logarithm of 1 is 0 and Lean's Real.log 0 = 0, yet logb 2 1 ^ 2 = 0, so the old statement was false. Reported with a Lean disproof by @majdi19 in #51. [Evidence](https://github.com/rpinho/lean-golf/issues/51) · [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L1129)
+
 ## Statement fidelity audit
 
 - **Fixed** `compfiles-imo1972_p1`. Require two nonempty disjoint subsets. The old declaration accepted two empty subsets and did not use the ten distinct two-digit values. [Evidence](https://www.imo-official.org/problems/1972/) · [Pinned replacement](https://github.com/cwang-brai/imo/blob/0163864e92a4cdcfda3b6ad195a3b6ad31c73914/Imo/1972/P1.lean#L25)

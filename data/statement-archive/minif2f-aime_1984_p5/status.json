@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "e3c8418f5025ab64b775b619e1e802da82cabd755ef2791be39d53a0b839e6a2",
+  "evidence": "https://github.com/rpinho/lean-golf/issues/51",
+  "reason": "Require a > 0 and b > 0. Lean's Real.log (-x) = Real.log x, so a = -64, b = 8 satisfies both hypotheses with a * b = -512, and the old statement was false. Reported with a Lean disproof by @majdi19 in #51.",
+  "replacement_statement_hash": "ae6c6b5e4ec7afd5ab559dbbbfb0b2058cf2a06c1c11b8b01fe8aad6dcec30ed",
+  "slug": "minif2f-aime_1984_p5",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L43"
+}

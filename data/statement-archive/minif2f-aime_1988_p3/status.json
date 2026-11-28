@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "a214943a0edfa10ef39925fea048f2c885b82ec38baec46b4331068e92ecae05",
+  "evidence": "https://github.com/rpinho/lean-golf/issues/51",
+  "reason": "Require x > 1. With only x > 0, x = 1 satisfies both hypotheses because every logarithm of 1 is 0 and Lean's Real.log 0 = 0, yet logb 2 1 ^ 2 = 0, so the old statement was false. Reported with a Lean disproof by @majdi19 in #51.",
+  "replacement_statement_hash": "64945eff404c1c258889092d126faaffbb6d1f8e3f3f3bef3c4341aff6bdde57",
+  "slug": "minif2f-aime_1988_p3",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L1129"
+}
