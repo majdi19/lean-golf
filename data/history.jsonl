@@ -38,3 +38,4 @@
 {"holder": "rpinho", "pr": 38, "previous": null, "score": 114, "slug": "proofnet-ireland_rosen_exercise_4_4", "utc": "2026-11-28T14:57:54Z"}
 {"holder": "rpinho", "pr": 39, "previous": null, "score": 515, "slug": "proofnet-munkres_exercise_21_6b", "utc": "2026-11-28T14:58:30Z"}
 {"holder": "majdi19", "pr": 40, "previous": {"holder": "rpinho", "pr": 3, "score": 34, "utc": "2026-11-28T13:58:02Z"}, "score": 7, "slug": "minif2f-amc12_2000_p5", "utc": "2026-11-28T18:37:36Z"}
+{"holder": "majdi19", "pr": 42, "previous": {"holder": "lean-golf-seed", "pr": null, "score": 133, "utc": "2026-11-27T20:48:36Z"}, "score": 73, "slug": "cantor", "utc": "2026-11-28T23:06:14Z"}
