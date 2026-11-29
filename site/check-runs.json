@@ -1,0 +1,217 @@
+{
+  "1": {
+    "head": "a965a570104d99ad050c19a75ee05f99ba655924",
+    "run": 46083365066,
+    "slug": "minif2f-mathd_numbertheory_101"
+  },
+  "11": {
+    "head": "cf733aaa10ebd8371ec099760582cce7932fbec1",
+    "run": 46152877128,
+    "slug": "minif2f-mathd_algebra_329"
+  },
+  "12": {
+    "head": "cb3b7d74cdea4eb27d190dcd0492182c128eda96",
+    "run": 46153019888,
+    "slug": "minif2f-mathd_algebra_359"
+  },
+  "13": {
+    "head": "24e720f07bf2feb3358a95d296e52c38f23873e2",
+    "run": 46153160535,
+    "slug": "minif2f-mathd_algebra_400"
+  },
+  "14": {
+    "head": "5e058754aaf63639e37f243700e6d73d372cbe6e",
+    "run": 46153306986,
+    "slug": "minif2f-mathd_algebra_462"
+  },
+  "15": {
+    "head": "fbbde1c701513c17a0afa2a2883e8155ed67dbca",
+    "run": 46153457307,
+    "slug": "minif2f-mathd_algebra_484"
+  },
+  "16": {
+    "head": "382d1a537f7e418c0570d7e097f3dc619ac1820c",
+    "run": 46153603229,
+    "slug": "minif2f-mathd_algebra_80"
+  },
+  "18": {
+    "head": "494ef82851cd76ed3a6cf306c013bee6b53b3abd",
+    "run": 46153897264,
+    "slug": "minif2f-mathd_numbertheory_239"
+  },
+  "19": {
+    "head": "5f15b3777afcbb6b5d810e8c8ff1581264398820",
+    "run": 46154040130,
+    "slug": "minif2f-mathd_numbertheory_342"
+  },
+  "20": {
+    "head": "f837fd885e04c2d8eb2c6e4a1e8ef9c5fabe3444",
+    "run": 46154191559,
+    "slug": "minif2f-mathd_numbertheory_403"
+  },
+  "21": {
+    "head": "5b2fb2e1870f16a61c44bc1e62617294642945df",
+    "run": 46154339529,
+    "slug": "minif2f-mathd_numbertheory_99"
+  },
+  "23": {
+    "head": "9f1b0d9fdd9502a201e929a3e574de266c926aa1",
+    "run": 46154628009,
+    "slug": "compfiles-imo1962_p2"
+  },
+  "24": {
+    "head": "aaa0c7189536ca0b41328207f61c5e9dc70a8215",
+    "run": 46154770029,
+    "slug": "compfiles-imo1963_p4"
+  },
+  "25": {
+    "head": "5bffe49f57359b2beb2c0dd6a30f287034827052",
+    "run": 46154907627,
+    "slug": "compfiles-imo1964_p1a"
+  },
+  "26": {
+    "head": "9ae1b984f098c767e7eb7b29a2ef89be3b3c41ff",
+    "run": 46155067299,
+    "slug": "compfiles-imo1967_p5"
+  },
+  "27": {
+    "head": "8f1fa262dd3676dbb7fae027f49b8983b230981f",
+    "run": 46155219837,
+    "slug": "compfiles-imo1968_p2"
+  },
+  "28": {
+    "head": "059603d071a82986381900703cc5f22570a21a57",
+    "run": 46155367373,
+    "slug": "compfiles-imo1996_p3"
+  },
+  "29": {
+    "head": "fd937e3a97649223e91b869b95401b685d83e9f2",
+    "run": 46155527705,
+    "slug": "compfiles-imo2020_p5"
+  },
+  "30": {
+    "head": "eb06ad98d36f7ca29b68190f6ddf09f785b4bbe5",
+    "run": 46155668652,
+    "slug": "compfiles-usa1982_p4"
+  },
+  "31": {
+    "head": "e29cc77ddeab46782a53bf6bc6cc9adba4459e4d",
+    "run": 46155811018,
+    "slug": "compfiles-usa1993_p1"
+  },
+  "32": {
+    "head": "cee2da9af5dfa49f11296c41a5e3ec3a79ba8e7c",
+    "run": 46155964897,
+    "slug": "putnambench-putnam_1977_a3"
+  },
+  "33": {
+    "head": "c1107428de732a8d4d9848912373135e17169a90",
+    "run": 46156115194,
+    "slug": "putnambench-putnam_1987_a2"
+  },
+  "34": {
+    "head": "54a3ed895c77f831ebd3ee9219eac65cb50aa0b3",
+    "run": 46156262225,
+    "slug": "putnambench-putnam_2000_a1"
+  },
+  "35": {
+    "head": "d55bc01dcd1b603cebb552c4834614fd51b40fbc",
+    "run": 46156414889,
+    "slug": "putnambench-putnam_2014_a6"
+  },
+  "36": {
+    "head": "8ad7d70cb1bcb805921483480e6bc2c7b1c91611",
+    "run": 46156561298,
+    "slug": "proofnet-ireland_rosen_exercise_3_4"
+  },
+  "37": {
+    "head": "b8c23505ece5f69d8b79a598c2a290b3d91a518b",
+    "run": 46156709282,
+    "slug": "proofnet-ireland_rosen_exercise_3_5"
+  },
+  "39": {
+    "head": "6334d4bb8909efdc892696fed8d72024304e8871",
+    "run": 46157005515,
+    "slug": "proofnet-munkres_exercise_21_6b"
+  },
+  "4": {
+    "head": "279ca1a0f0201d8f8a1dbcfaadb35e8c7633525b",
+    "run": 46151896498,
+    "slug": "minif2f-amc12a_2009_p2"
+  },
+  "40": {
+    "head": "52c96aab980a8f287cc3b52264340c0df3ca7a7b",
+    "run": 46164523405,
+    "slug": "minif2f-amc12_2000_p5"
+  },
+  "41": {
+    "head": "6f30019bfe31784dd0796de4b6ac878fc5b655bf",
+    "run": 46199554087,
+    "slug": "compfiles-bulgaria1998_p1"
+  },
+  "42": {
+    "head": "ee39ed78ea54e40f87a8e381a11a2bc374a67c4f",
+    "run": 46199562997,
+    "slug": "cantor"
+  },
+  "43": {
+    "head": "50f505339c4e6b0171a5363ee90b334ffd0d7a73",
+    "run": 46199572143,
+    "slug": "euclid-lemma"
+  },
+  "44": {
+    "head": "1a06c2051ef35c09e035eaba4943d44f8c9eb729",
+    "run": 46199580684,
+    "slug": "inf-primes"
+  },
+  "45": {
+    "head": "b49a1fb9ef6a8c597c8a1213f405315b73f48453",
+    "run": 46199588000,
+    "slug": "sum-cubes"
+  },
+  "46": {
+    "head": "1816799103429ec6724fdca6b803829421a10844",
+    "run": 46200559152,
+    "slug": "sqrt-two"
+  },
+  "48": {
+    "head": "29879e10985bd62b6c941efe1a197f6b9c299b51",
+    "run": 46200576571,
+    "slug": "imo-1959-p1"
+  },
+  "5": {
+    "head": "78fd248827252b1c29b87882cdae8cbdb59691d4",
+    "run": 46152031127,
+    "slug": "minif2f-amc12a_2015_p10"
+  },
+  "50": {
+    "head": "3bc24734c0e2f25b394d98e84802fc6c47186683",
+    "run": 46200591267,
+    "slug": "wilson"
+  },
+  "52": {
+    "head": "757019e3efe82acebfaece7d45eb71608e3cc44b",
+    "run": 46212869755,
+    "slug": "minif2f-aime_1984_p5"
+  },
+  "53": {
+    "head": "716954ac9703c24efc6f16b9112862966a63773d",
+    "run": 46212876872,
+    "slug": "minif2f-aime_1988_p3"
+  },
+  "7": {
+    "head": "ffa1ff29c39233a52c4b113df0cfa9e2ddc6e370",
+    "run": 46152290860,
+    "slug": "minif2f-imo_1964_p1_2"
+  },
+  "8": {
+    "head": "b40f55018f0ca9cdabe7627d1fc2ffccc8a081be",
+    "run": 46152431035,
+    "slug": "minif2f-induction_11div10tonmn1ton"
+  },
+  "9": {
+    "head": "2228cd0cce15743040eff954138c82aa9ef1c03f",
+    "run": 46152583901,
+    "slug": "minif2f-mathd_algebra_109"
+  }
+}

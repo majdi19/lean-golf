@@ -104,3 +104,9 @@ section[aria-labelledby="players"] th:last-child { position: absolute; clip-path
   .board-tools label { display: grid; gap: .25rem; }
   section[aria-labelledby="players"] tr { grid-template-columns: minmax(6rem,1.4fr) repeat(3,minmax(3rem,1fr)); }
 }
+.prompt-box, .share { border: 1px solid var(--rule); border-radius: .55rem; padding: 1rem; background: var(--panel); }
+.prompt-box code, .share p, .theorem-credit { overflow-wrap: anywhere; }
+.prompt-box { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.prompt-box code { flex: 1 1 22rem; }
+.action { background: var(--panel); font-size: .9rem; font-weight: 600; }
+.share { max-width: 52rem; }

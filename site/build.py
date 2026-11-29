@@ -20,8 +20,7 @@ from standings import (SEED, archive_times, credit_text, day_board, first_record
 from players import RANK_RULE, medal_shelf, standings_page
 
 
-SITE = "https://rpinho.github.io/lean-golf/"
-REPO = "https://github.com/rpinho/lean-golf"
+from theorem_pages import REPO, SITE, agent_panel, evidence_links, share, source_line, verify_page
 STYLESHEET = Path(__file__).with_name("style.css")
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 PAGE_SIZE = 50
@@ -222,21 +221,15 @@ def build_catalog(out, source, packets, records):
         pages(f"{source_path}/difficulty/{catalog_key(group)}", entries, group)
 
 
-def theorem_credit(meta):
-    url = meta.get("source_url", "")
-    if not url.startswith("https://"):
-        return ""
-    source = escape(meta["source"])
-    return (f'<p class="theorem-credit"><a href="{escape(url)}">{source}</a>'
-            f' · {escape(meta["difficulty"])} · {escape(meta["license"])}'
-            f'<br>{escape(meta["credit"])}</p>')
-
-
 def build(root, out, as_of=None):
     if as_of is None:
         epoch = os.environ.get("SOURCE_DATE_EPOCH")
         as_of = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
+    evidence = read_json(STYLESHEET.with_name("check-runs.json"))
     records = current_records(root)
+    example = next(((slug, r) for slug, r in records.items() if str(r["pr"]) in evidence), None)
+    run_link = ("Example record: " + evidence_links(*example, evidence) + "." if example else "")
+    write_page(out / "verify/index.html", "Check it yourself · Lean Golf", "../", verify_page(run_link))
     history = read_history(root / "data" / "history.jsonl")
     theorems = root / "theorems"
     packets = {path.parent.name: read_json(path)
@@ -348,7 +341,11 @@ def build(root, out, as_of=None):
         folder = theorems / slug
         target = out / "theorems" / slug
         statement, imports, context = theorem_source(folder)
-        credit = theorem_credit(meta)
+        credit = source_line(meta)
+        prompt = agent_panel(target, slug, meta, (folder / "Statement.lean").read_text(encoding="utf-8"),
+                             records.get(slug))
+        verify = '<a href="../../verify/">Check it yourself</a>'
+        path = f"theorems/{slug}/"
         details = (f"<details><summary>Trusted statement context</summary>{code(context)}</details>"
                    if context else "")
         archive_note = ('<p>A past record belongs to an archived statement.</p>'
@@ -359,11 +356,20 @@ def build(root, out, as_of=None):
 <p class="record">open: first valid proof sets the record</p>
 {archive_note}
 {credit}
+<p>{verify}</p>
 <section><h2>Statement</h2>{code(imports + statement)}{details}</section>
+{prompt}
+{share(f"{title} is open on Lean Golf.", path)}
 """)
             continue
         record = records[slug]
         proof, full_record = record_source(folder, statement)
+        origin = first[slug]
+        first_line = f'First proved by {user_link(origin["holder"], "../../")} on {date(origin["utc"])}.'
+        if record["holder"].lower() == SEED:
+            post = f'{title}: the seed benchmark is {record["score"]} characters on Lean Golf.'
+        else:
+            post = f'{title}: shortest proof is now {record["score"]} characters, by @{record["holder"]}, on Lean Golf. Checked by CI.'
         events = events_by_slug[slug]
         event_rows = reversed([events[0]["previous"], *events] if events else [record])
         changes = table(("Holder", "Characters", ATTRIBUTION_HEADER, "Date"), [
@@ -375,11 +381,14 @@ def build(root, out, as_of=None):
         write_page(target / "index.html", f"{title} · Lean Golf", "../../", f"""
 <h1>{escape(title)}</h1>
 <p class="record"><strong>{record["score"]}</strong> characters · {user_link(record["holder"], "../../")} · {date(record["utc"])}</p>
+<p>{first_line}</p><p>{evidence_links(slug, record, evidence)} · {verify}</p>
 {archive_note}
 {credit}
 <section><h2>Statement</h2>{code(imports + statement)}{details}</section>
 <section><h2>Record proof</h2>{code(full_record)}<p><a href="record.svg">Record card (SVG)</a></p></section>
 <section><h2>Record history</h2>{changes}</section>
+{prompt}
+{share(post, path)}
 """)
         (target / "record.svg").write_text(svg_card(title, statement, proof, record), encoding="utf-8")
 
@@ -413,6 +422,7 @@ def build(root, out, as_of=None):
 {shelf}
 <section><h2>Current records</h2>{current}</section>
 <section><h2>Records set</h2>{changes}</section>
+{share(f"@{login} holds {user['records_held']} records on Lean Golf.", f"users/{login}/")}
 """)
 
 
