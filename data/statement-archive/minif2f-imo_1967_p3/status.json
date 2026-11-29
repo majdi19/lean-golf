@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "c66995d58eb20c0d13fafeef482b2b51ff937964b01f9cb0ccd6d5dd6a27a2b7",
+  "evidence": "https://www.imo-official.org/problems/1967/eng.pdf",
+  "reason": "Use integer subtraction for each factor. Natural subtraction silently zeroed negative factors, making the divisibility claim automatic for valid inputs with a negative difference.",
+  "replacement_statement_hash": "743fca49165889a52576519feee32ab46625f52a078f931041f918eb1e6d70da",
+  "slug": "minif2f-imo_1967_p3",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L1151"
+}
