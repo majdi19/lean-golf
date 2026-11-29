@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "bc9a89870e11ef916e59fafcb28fa61e0aa1e1b59bbdca71cabd70c291e53603",
-  "evidence": "https://www.imo-official.org/problems/1997/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1997/1997_eng.pdf",
   "reason": "Show that all three listed pairs actually satisfy the exponential equation as well as that they exhaust the solutions.",
   "replacement_statement_hash": "a83244a5ba3ceffad211f2d3b2c5ddf21add125ebd061651207162ee84d64f01",
   "slug": "minif2f-imo_1997_p5",

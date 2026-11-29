@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "477913e5e6b7da010507e5b4ec294b0999c39e4774d9de44199b174707928351",
-  "evidence": "https://www.imo-official.org/problems/1977/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1977/1977_eng.pdf",
   "reason": "State the four ordered pairs and verify the converse using actual quotient and remainder. The old theorem only gave necessary absolute-value constraints.",
   "replacement_statement_hash": "395f705707141792d396e8fbf64ce3a785968b8076b494ff7abad7fe93de349b",
   "slug": "minif2f-imo_1977_p5",

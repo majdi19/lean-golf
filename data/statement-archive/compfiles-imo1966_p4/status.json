@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "80c62566ccae4887ad8b4ce7ddfbf0e5d315df2ddbb91854face8263cacc788b",
-  "evidence": "https://www.imo-official.org/problems/1966/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1966/1966_eng.pdf",
   "reason": "Exclude only dyadic multiples through exponent n as in the official problem. The original Compfiles packet excluded dyadic multiples at every denominator.",
   "replacement_statement_hash": "5c57426c7ba20f7a23ceae83f28b89bc8c6fa66def5eb2615882fa0ed28a57fb",
   "slug": "compfiles-imo1966_p4",

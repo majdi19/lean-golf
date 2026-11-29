@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "3dd055abfa92ba02ed0ed3a115d8439dc8aec44e2cd709ace344351d409c77ee",
-  "evidence": "https://www.imo-official.org/problems/1966/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1966/1966_eng.pdf",
   "reason": "Characterize all solutions for any ordering of the four distinct real coefficients, in both directions. The old declaration only gave a necessary formula in one ordering.",
   "replacement_statement_hash": "177804ea782b5816e8f84885e1579a9335bb94adddc7570db9e2db11b8d8cc6c",
   "slug": "minif2f-imo_1966_p5",

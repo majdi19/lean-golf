@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "e8e5cf31d81c0fafc6695494e8d5e157fccd335834395fb79a70424efd6a11d5",
-  "evidence": "https://www.imo-official.org/problems/1960/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1960/1960_eng.pdf",
   "reason": "Characterize the complete solution set, including exclusion of zero and the converse that the claimed interval elements satisfy the inequality.",
   "replacement_statement_hash": "13c9dacc961f2e7de2e224e23d8358f21eede478f4cc97a4861fcf089918a54f",
   "slug": "minif2f-imo_1960_p2",

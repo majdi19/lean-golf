@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "78c6cc2f545cd5e83fbeb76dbc80014eec324c9ac8e1c25f5c738d65757942e2",
-  "evidence": "https://www.imo-official.org/problems/1992/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1992/1992_eng.pdf",
   "reason": "Show that both listed triples satisfy divisibility as well as that they exhaust the solutions.",
   "replacement_statement_hash": "62c5080ae9efa9181a7ee42a991967154b1d83e66f81f38394644e80072ae101",
   "slug": "minif2f-imo_1992_p1",

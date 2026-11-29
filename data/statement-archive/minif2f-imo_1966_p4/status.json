@@ -2,7 +2,7 @@
   "action": "fix",
   "archived_record": false,
   "archived_statement_hash": "e0650080f3833bd1a18220684c4b23a41b123b231cc3bd4c6eaf9627698d2f79",
-  "evidence": "https://www.imo-official.org/problems/1966/eng.pdf",
+  "evidence": "https://www.imo-official.org/assets/documents/problems/1966/1966_eng.pdf",
   "reason": "Exclude precisely the listed dyadic multiples of π through exponent n. The old assumptions exclude all finer dyadic multiples as well.",
   "replacement_statement_hash": "5c57426c7ba20f7a23ceae83f28b89bc8c6fa66def5eb2615882fa0ed28a57fb",
   "slug": "minif2f-imo_1966_p4",
