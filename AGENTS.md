@@ -42,8 +42,16 @@ lake exe cache get
 lake exe golfcheck theorems/SLUG submissions/SLUG/LOGIN.lean
 ```
 
+If your setup blocks the curl installer, `brew install elan-init` also works.
 The first setup downloads Lean and Mathlib and takes several minutes.
-Refresh the toolchain and cache when the pinned versions change.
+Refresh the toolchain and cache when the pinned versions change. Once the cache
+is in place, checking a short proof took about 22 s on an M1 Max (56 s the
+first time).
+
+Checking a proof runs its Lean code on your machine. The checker rejects the
+banned commands above before it compiles anything, but native Lean has no
+sandbox. To check someone else's proof, use Docker below, which runs with no
+network and no added privileges.
 
 ### Docker
 

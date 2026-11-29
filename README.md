@@ -90,3 +90,6 @@ I don't want anybody to be able to cheat here.
 
 Let me know in an issue if it needs more.
 
+## License
+
+The checker, scripts and site are Apache-2.0 ([LICENSE](LICENSE)). Imported theorem statements keep their source licenses ([NOTICES.md](NOTICES.md), [LICENSES/](LICENSES)).
