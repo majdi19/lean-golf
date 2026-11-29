@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "33049df883f79f4294ef35591b59ae2263fefc20b828ed26c051dd7792b60942",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L423",
+  "reason": "Correct 19 to 1. Substituting x = 8 gives 3√9 − 8 = 1.",
+  "replacement_statement_hash": "974f168eb316c7535fe28aec13db446129f22532768548c6634a42e64bf35b32",
+  "slug": "minif2f-mathd_algebra_433",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L423"
+}
