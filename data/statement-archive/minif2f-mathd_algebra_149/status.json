@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "bfa5a1643951b9f4c9978d2574b46f7b8b83f275df28fa405d2dc65b028185d5",
+  "evidence": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L56",
+  "reason": "Restore x² + 9 on the lower branch. The former constant 5 misstated the defining function even though both variants had the same sum at level 10.",
+  "replacement_statement_hash": "5f91414c998fc5d02ef695cec14df7297f0165f6e76f1457fc42c84df24064cd",
+  "slug": "minif2f-mathd_algebra_149",
+  "upstream": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L56"
+}

@@ -1,6 +1,6 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Harmonic miniF2F corrections, re-split by Justin Asher.",
   "difficulty": "mathd",
   "forbidden": [],
   "imports": [
@@ -10,7 +10,7 @@
   "name": "LeanGolf.minif2f.mathd_algebra_149",
   "slug": "minif2f-mathd_algebra_149",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Valid/mathd_algebra_149.lean",
-  "statement_hash": "bfa5a1643951b9f4c9978d2574b46f7b8b83f275df28fa405d2dc65b028185d5",
+  "source_url": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L56",
+  "statement_hash": "5f91414c998fc5d02ef695cec14df7297f0165f6e76f1457fc42c84df24064cd",
   "title": "mathd_algebra_149"
 }
