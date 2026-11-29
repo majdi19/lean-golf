@@ -2,6 +2,7 @@
 
 ## Open theorem re-audit
 
+- **Fixed** `minif2f-mathd_algebra_116`. Verify that the given number is a root at the requested coefficient 19/4. The old implication only deduced the coefficient from an assumed root and did not verify the candidate. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L92) · [Contest evidence](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L53)
 - **Fixed** `minif2f-mathd_numbertheory_33`. Check the modular inverse 57 is in range and realizes the congruence. The old implication only constrained a presumed inverse. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L236)
 - **Fixed** `minif2f-mathd_numbertheory_22`. Count the eligible tens digits, as requested. The old implication did not show that two digits actually work. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L875)
 - **Fixed** `minif2f-mathd_algebra_433`. Correct 19 to 1. Substituting x = 8 gives 3√9 − 8 = 1. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L423)

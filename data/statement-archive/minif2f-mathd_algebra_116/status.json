@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "35f0fbaf41b9a1584fd53ec4c824ee358c75761961251ff875f9aaa3b71eebb2",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L53",
+  "reason": "Verify that the given number is a root at the requested coefficient 19/4. The old implication only deduced the coefficient from an assumed root and did not verify the candidate.",
+  "replacement_statement_hash": "842d7d47192ac9f61b32347eb061386f4fb98214b99c2ce04225c3d8a827a3b4",
+  "slug": "minif2f-mathd_algebra_116",
+  "upstream": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L92"
+}
