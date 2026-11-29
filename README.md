@@ -83,6 +83,7 @@ I don't want anybody to be able to cheat here.
 | Check | Run on |
 | --- | --- |
 | The proof is verified offline against the exact statement, with only propext, Classical.choice and Quot.sound, and no sorry. | Every PR |
+| I replay each record with lean4checker and nanoda. The axiom check refuses proofs that rely on `native_decide`, `Lean.ofReduceBool` or `Lean.trustCompiler`. | [Lean checker issue list](https://cr.yp.to/proofs/falseccp.html) |
 | A proof of a changed statement is rejected. | Every PR |
 | The 56 red-team proofs from 2026-11-28 are rejected. | Every commit |
 | Every open statement was compared with its pinned upstream, and a disproof was tried on each one. False or wrong statements were fixed or removed. | [CHANGELOG.md](CHANGELOG.md) lists each one |

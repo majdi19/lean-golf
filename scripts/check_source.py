@@ -208,6 +208,31 @@ def statement_hash(fingerprint, policy):
     return digest
 
 
+def replay_record(name, scratch, env):
+    # Record replay starts after all original checks have met their own deadline.
+    deadline = time.monotonic() + MAX_ELAPSED_SECONDS
+    # Both processes read the very same GolfSubmission.olean that --verify inspected.
+    env = env | {"LEAN_PATH": os.pathsep.join([str(scratch), env["LEAN_PATH"]]),
+                 "LEAN_ABORT_ON_PANIC": "1"}
+    run("leanchecker", ["leanchecker", "GolfSubmission"], scratch, deadline, env)
+    config = scratch / "nanoda.json"
+    config.write_text(json.dumps({
+        "use_stdin": True,
+        "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+        "unpermitted_axiom_hard_error": True,
+        "nat_extension": True,
+        "string_extension": True,
+        # Nanoda checks presence during parsing, even with pretty printing disabled.
+        "pp_declars": [name],
+        "unknown_pp_declar_hard_error": True,
+        "print_axioms": False,
+    }))
+    run("nanoda replay",
+        ["bash", "-o", "pipefail", "-c",
+         'lean4export GolfSubmission -- "$1" | nanoda_bin "$2"', "export-and-check",
+         name, str(config)], scratch, deadline, env)
+
+
 def check(executable, packet, source, verdict):
     deadline = time.monotonic() + MAX_ELAPSED_SECONDS
     raw, text = read_source(source)
@@ -242,6 +267,8 @@ def check(executable, packet, source, verdict):
             raise Rejected("statement_hash does not match Statement.lean")
         if certificate["reason"]:
             raise Rejected(certificate["reason"])
+        if env.get("LEAN_GOLF_RECORD_REPLAY") == "1":
+            replay_record(policy["name"], scratch, env)
         verdict.update(valid=True, score=SCORER(clean[offset:].decode("utf-8")))
 
 

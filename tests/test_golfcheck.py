@@ -138,6 +138,59 @@ def test_native_decide_configuration_rejected_by_axiom_check(packet):
     assert set(result["axioms"]) - AXIOMS
 
 
+@pytest.mark.parametrize("term,dependency", [
+    ("by native_decide", "LeanGolf.fixture._native.native_decide.ax_1_1"),
+    ("Lean.trustCompiler", "Lean.trustCompiler"),
+    ("(fun _ => True.intro) Lean.ofReduceBool", "Lean.ofReduceBool"),
+    ("(fun _ => True.intro) _root_.Lean.ofReduceBool", "Lean.ofReduceBool"),
+])
+def test_compiled_compiler_axioms(packet, tmp_path, term, dependency):
+    # Invoke the certificate verifier directly to test the independent allowlist,
+    # including forms the public source checker rejects before compilation.
+    directory = packet()
+    for name, proof in (("Reference", "True.intro"), ("Candidate", term)):
+        source = tmp_path / f"{name}.lean"
+        source.write_text(f"{FIXTURE} := {proof}\n")
+        subprocess.run(["lake", "env", "lean", "-R", str(tmp_path), "-o",
+                        str(source.with_suffix(".olean")), str(source)],
+                       cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=30)
+    result = subprocess.run(["lake", "-q", "--no-build", "exe", "golfcheck", "--verify",
+                             str(tmp_path / "Reference.olean"), str(tmp_path / "Candidate.olean"),
+                             "LeanGolf.fixture", str(directory / "theorem.json")],
+                            cwd=ROOT, env=ENV, check=True, capture_output=True, text=True, timeout=30)
+    certificate = json.loads(result.stdout)
+    assert certificate["reason"].startswith("disallowed axiom "), certificate
+    assert certificate["reason"].removeprefix("disallowed axiom ") in certificate["axioms"]
+    assert dependency in certificate["axioms"]
+
+
+@pytest.mark.parametrize("failed,reason", [
+    ("leanchecker", "leanchecker failed"),
+    ("lean4export", "nanoda replay failed"),
+    ("nanoda_bin", "nanoda replay failed"),
+])
+def test_replay_failure_refuses_record(packet, tmp_path, failed, reason):
+    # Check propagation through the normal public JSON and exit status, including
+    # the producer side of the export pipe when its consumer succeeds.
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name in ("leanchecker", "lean4export", "nanoda_bin"):
+        tool = tools / name
+        tool.write_text("#!/bin/sh\n" + ("exit 23\n" if name == failed else "exit 0\n"))
+        tool.chmod(0o755)
+    directory = packet()
+    candidate = tmp_path / "Candidate.lean"
+    candidate.write_text(f"{FIXTURE} := True.intro\n")
+    process = subprocess.run(
+        ["lake", "env", "sh", "-c", 'PATH="$1:$PATH"; shift; exec "$@"', "replay-test",
+         tools, ROOT / ".lake/build/bin/golfcheck", directory, candidate],
+        cwd=ROOT, env=ENV | {"LEAN_GOLF_RECORD_REPLAY": "1"},
+        text=True, capture_output=True, timeout=30,
+    )
+    assert process.returncode == 1, process.stdout
+    rejected(json.loads(process.stdout), reason)
+
+
 def test_allowlisted_axiom(packet):
     source = f"{FIXTURE} := Classical.choice (show Nonempty True from ⟨True.intro⟩)\n"
     result = submit(packet(), source)
@@ -258,7 +311,13 @@ def test_seed_record(slug):
     assert result["score"] == record["score"]
     assert result["statement_hash"] == metadata["statement_hash"]
     assert set(result["axioms"]) <= AXIOMS
-    assert record["holder"] == "lean-golf-seed" and record["pr"] is None
+    history = [event for event in read_history(ROOT / "data/history.jsonl") if event["slug"] == slug]
+    seed = history[0]["previous"] if history else record
+    assert seed["holder"] == "lean-golf-seed" and seed["pr"] is None
+    if history:
+        assert {k: history[-1][k] for k in record} == record
+        winner = ROOT / "submissions" / slug / (record["holder"] + ".lean")
+        assert winner.read_bytes() == (directory / "Record.lean").read_bytes()
 
 
 def test_native_record_tie_through_ci(tmp_path, monkeypatch):

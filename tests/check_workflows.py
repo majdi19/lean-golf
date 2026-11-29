@@ -56,6 +56,9 @@ def check():
         assert forbidden_trigger not in workflow.read_text(), workflow.name
 
     ci = (ROOT / "scripts" / "ci.py").read_text()
+    container = (ROOT / "scripts/in-container.sh").read_text()
+    assert '"/source/scripts/in-container.sh"' in ci
+    assert "export LEAN_GOLF_RECORD_REPLAY=1\nexec lake exe golfcheck" in container
     assert '"--network", "none"' in ci
     assert "merge_method=\"squash\"" in ci
     assert "expectedHeadOid=base" in ci
