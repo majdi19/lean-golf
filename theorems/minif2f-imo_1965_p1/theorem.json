@@ -1,16 +1,16 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Copyright (c) 2024 The Compfiles Contributors. All rights reserved. Authors: Jeremy Avigad",
   "difficulty": "imo",
   "forbidden": [],
   "imports": [
-    "Mathlib"
+    "Mathlib.Tactic"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "name": "LeanGolf.minif2f.imo_1965_p1",
   "slug": "minif2f-imo_1965_p1",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Valid/imo_1965_p1.lean",
-  "statement_hash": "7ecad672f18fa7ab2ae3c24597f5ac22cbf6c24ad399e6fb90ac707c2a0a6cd1",
+  "source_url": "https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1965P1.lean#L32",
+  "statement_hash": "c8d628e1aff81cc35754ca5c84e635442327e817d1c7957ccf38e42bd402a9f9",
   "title": "imo_1965_p1"
 }

@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "7ecad672f18fa7ab2ae3c24597f5ac22cbf6c24ad399e6fb90ac707c2a0a6cd1",
+  "evidence": "https://www.imo-official.org/problems/1965/eng.pdf",
+  "reason": "Prove that the closed interval is exactly the solution set. The official problem has an absolute value and asks for all solutions.",
+  "replacement_statement_hash": "c8d628e1aff81cc35754ca5c84e635442327e817d1c7957ccf38e42bd402a9f9",
+  "slug": "minif2f-imo_1965_p1",
+  "upstream": "https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1965P1.lean#L32"
+}
