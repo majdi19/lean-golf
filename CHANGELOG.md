@@ -2,6 +2,7 @@
 
 ## Open theorem re-audit
 
+- **Fixed** `minif2f-mathd_numbertheory_22`. Count the eligible tens digits, as requested. The old implication did not show that two digits actually work. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L875)
 - **Fixed** `minif2f-mathd_algebra_433`. Correct 19 to 1. Substituting x = 8 gives 3√9 − 8 = 1. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L423)
 - **Fixed** `minif2f-mathd_algebra_320`. Express that the radical representation is in lowest terms, rather than assuming the requested denominator equals two. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L178)
 - **Fixed** `minif2f-mathd_algebra_149`. Restore x² + 9 on the lower branch. The former constant 5 misstated the defining function even though both variants had the same sum at level 10. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L56)

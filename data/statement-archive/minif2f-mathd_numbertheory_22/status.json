@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "2e5052f55903c9789b8bbfc3b9add7bf90e5e3c0a35a4a96ce8d56425aea3f90",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L875",
+  "reason": "Count the eligible tens digits, as requested. The old implication did not show that two digits actually work.",
+  "replacement_statement_hash": "a28b9fae3f18a3e22cf72c213045760ab7b7a76a7ab1a267cbba66617c80b1f4",
+  "slug": "minif2f-mathd_numbertheory_22",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L875"
+}
