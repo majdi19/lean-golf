@@ -5,7 +5,7 @@
 [![Theorems](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/theorems.json)](https://rpinho.github.io/lean-golf/#catalog)
 [![Checked by CI](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/checked.json)](https://rpinho.github.io/lean-golf/verify/)
 
-I made Lean Golf, a leaderboard for the shortest [Lean 4](https://lean-lang.org/) proofs: 2,019 open theorems from miniF2F, PutnamBench, Compfiles and ProofNet. [Leaderboard and theorem catalog](https://rpinho.github.io/lean-golf/)
+I made Lean Golf, a leaderboard for the shortest [Lean 4](https://lean-lang.org/) proofs, with theorems from miniF2F, PutnamBench, Compfiles and ProofNet. [Leaderboard and theorem catalog](https://rpinho.github.io/lean-golf/)
 
 ## 60-second start
 
@@ -60,11 +60,11 @@ characters saved. Each recorded theorem has a history and an SVG card.
 
 ## Theorem sources
 
-The catalog contains 2,030 theorem packets. I imported 2,020 alongside the
+I launched the catalog with 2,030 theorem packets. I imported 2,020 alongside the
 ten seeds. The first community record left 2,019 open. The
 [leaderboard](https://rpinho.github.io/lean-golf/) shows the current count.
 
-The imports include 488 miniF2F, 672 PutnamBench, 534 Compfiles, and 326 ProofNet
+The original imports included 488 miniF2F, 672 PutnamBench, 534 Compfiles, and 326 ProofNet
 statements. Each packet credits its pinned source. [Source credits and licenses](NOTICES.md) · [Import verification](docs/import-1127/REPORT.md)
 
 ## How submissions run
