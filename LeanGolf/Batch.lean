@@ -72,4 +72,38 @@ unsafe def fingerprintBatch (job : System.FilePath) : IO Unit := do
     out.putStrLn result.compress
     out.flush
 
+private structure SyntaxInput where
+  source : String
+  preamble : String
+  allowed : List String
+  deriving FromJson
+
+/-- The job and packet preambles are trusted curator inputs. Each JSON line
+    describes one file. Reuse imports only for consecutive identical headers. -/
+unsafe def collectKinds (job : System.FilePath) : IO Unit := do
+  let file ← IO.FS.Handle.mk job .read
+  let out ← IO.getStdout
+  let opts := maxHeartbeats.set {} 0
+  enableInitializersExecution
+  let mut cached : Option (Array Import × Environment) := none
+  repeat
+    let line ← file.getLine
+    if line.isEmpty then break
+    let .ok (item : SyntaxInput) := Json.parse line >>= fromJson?
+      | throw <| IO.userError "invalid syntax inventory input"
+    let input := mkInputContext item.source "Submission.lean"
+    let result ← try
+      let (imports, start, _) ← plainHeader input item.allowed
+      let env ← match cached with
+        | some (previous, env) =>
+          if previous == imports then pure env else importModules imports opts (loadExts := true)
+        | none => importModules imports opts (loadExts := true)
+      cached := some (imports, env)
+      let context ← elaborateContext env item.preamble opts
+      pure <| Json.mkObj [("kinds", toJson (← parsedKinds input (parserContext context) start))]
+    catch e =>
+      pure <| Json.mkObj [("error", toJson e.toString)]
+    out.putStrLn result.compress
+    out.flush
+
 end Golfcheck

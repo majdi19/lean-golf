@@ -3,7 +3,9 @@ from copy import deepcopy
 from hashlib import sha1, sha256
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tarfile
 
 import pytest
 
@@ -328,3 +330,102 @@ def test_valid_result_has_consistent_score_and_diagnostics(fields):
 def test_rejection_requires_a_reason():
     with pytest.raises(RuntimeError, match="did not exit normally"):
         check_result(ci.invalid(""), 1, RESULT["statement_hash"])
+
+
+class FakeDocker:
+    """Stand-in for the two `docker run` calls in run_checker. The compile stage behaves
+    like hostile submission code: it forges a verdict on stdout."""
+
+    def __init__(self, compile_code=0, olean=b"olean bytes", verdict=None):
+        self.compile_code, self.olean, self.verdict = compile_code, olean, verdict
+        self.runs = []
+
+    @staticmethod
+    def mounts(command):
+        found = []
+        for i, arg in enumerate(command):
+            if arg == "--mount":
+                fields = dict(part.split("=", 1) if "=" in part else (part, True)
+                              for part in command[i + 1].split(","))
+                found.append(fields)
+        return found
+
+    def run(self, command, **kwargs):
+        if command[:2] == ["docker", "kill"] or command[:3] == ["docker", "image", "inspect"]:
+            return subprocess.CompletedProcess(command, 0)
+        if command[:2] == ["git", "archive"]:
+            with tarfile.open(command[3], "w") as tar:
+                tar.addfile(tarfile.TarInfo("placeholder"))
+            return subprocess.CompletedProcess(command, 0)
+        docker = command[command.index("docker"):]
+        stage = docker[-2]
+        self.runs.append((stage, docker))
+        mounts = self.mounts(docker)
+        out = kwargs["stdout"]
+        if stage == "compile":
+            [writable] = [m for m in mounts if "readonly" not in m]
+            assert writable["dst"] == "/out/GolfSubmission.olean"
+            Path(writable["src"]).write_bytes(self.olean)
+            forged = dict(valid=True, score=1, statement_hash="f" * 64, axioms=[], reason="")
+            out.write(json.dumps(forged).encode() + b"\n")
+            return subprocess.CompletedProcess(command, self.compile_code)
+        assert all("readonly" in m for m in mounts)
+        [certificate] = [m for m in mounts if m["dst"] == "/certificate/GolfSubmission.olean"]
+        compiled = [m["src"] for stage, run in self.runs[:1] for m in self.mounts(run)
+                    if "readonly" not in m]
+        assert certificate["src"] not in compiled
+        assert Path(certificate["src"]).read_bytes() == self.olean
+        out.write(json.dumps(self.verdict).encode() + b"\n")
+        return subprocess.CompletedProcess(command, 0 if self.verdict["valid"] else 1)
+
+
+@pytest.fixture
+def docker(monkeypatch):
+    def install(**kwargs):
+        fake = FakeDocker(**kwargs)
+        monkeypatch.setattr(ci.subprocess, "run", fake.run)
+        monkeypatch.setattr(ci.subprocess, "check_output", lambda *a, **k: "image:tag\n")
+        return fake
+    return install
+
+
+def checker_item():
+    return ci.Submission(11, HEAD, 500, SLUG, "player", PATH, PROOF)
+
+
+def test_verdict_comes_from_fresh_verify_container(docker, tmp_path):
+    verdict = dict(valid=True, score=15, statement_hash="e" * 64,
+                   axioms=["propext"], reason="")
+    fake = docker(verdict=verdict)
+    assert ci.run_checker(tmp_path, checker_item(), "e" * 64) == verdict
+    assert [stage for stage, _ in fake.runs] == ["compile", "verify"]
+    compile_run, verify_run = (run for _, run in fake.runs)
+    assert "--network" in verify_run and verify_run[verify_run.index("--network") + 1] == "none"
+    assert compile_run[compile_run.index("--ulimit") + 1].startswith("fsize=")
+
+
+def test_compile_container_cannot_claim_success(docker, tmp_path):
+    fake = docker(olean=b"", verdict=None)
+    result = ci.run_checker(tmp_path, checker_item(), "e" * 64)
+    assert result["valid"] is False and result["score"] is None
+    assert result["reason"] == "submission compilation failed"
+    assert [stage for stage, _ in fake.runs] == ["compile"]
+
+
+def test_compile_rejection_keeps_its_reason(docker, tmp_path, monkeypatch):
+    fake = docker(compile_code=1, verdict=None)
+    original = fake.run
+
+    def rejecting(command, **kwargs):
+        if "docker" in command and command[command.index("docker"):][-2] == "compile":
+            fake.runs.append(("compile", command))
+            reason = dict(valid=False, score=None, statement_hash="", axioms=[],
+                          reason="source lint failed: syntax Mathlib.Meta.eval_expr is not allowed")
+            kwargs["stdout"].write(json.dumps(reason).encode() + b"\n")
+            return subprocess.CompletedProcess(command, 1)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(ci.subprocess, "run", rejecting)
+    result = ci.run_checker(tmp_path, checker_item(), "e" * 64)
+    assert result == ci.invalid("source lint failed: syntax Mathlib.Meta.eval_expr is not allowed")
+    assert [stage for stage, _ in fake.runs] == ["compile"]

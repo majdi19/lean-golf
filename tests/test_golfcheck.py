@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -91,7 +92,22 @@ def test_all_source_controls_have_reasons():
 
 @pytest.mark.parametrize("name,reason", sorted(SOURCE_REASONS.items()), ids=sorted(SOURCE_REASONS))
 def test_source_rejections(packet, name, reason):
-    rejected(invoke(packet(), SOURCE_CONTROLS / f"{name}.lean"), reason)
+    # A control that needs Mathlib names its real packet: {"theorem": slug, "reason": text}.
+    if isinstance(reason, dict):
+        directory, reason = ROOT / "theorems" / reason["theorem"], reason["reason"]
+    else:
+        directory = packet()
+    rejected(invoke(directory, SOURCE_CONTROLS / f"{name}.lean"), reason)
+
+
+# Kinds whose elaborator, tactic or macro can run code, or read files or the network.
+REMOVED_KINDS = json.loads((ROOT / "tests" / "controls" / "removed-kinds.json").read_text())
+
+
+def test_allowlist_excludes_code_evaluation():
+    listed = set(re.findall(r'^  "([^"]+)",?$', (ROOT / "LeanGolf" / "Allowlist.lean").read_text(), re.M))
+    assert len(listed) > 100
+    assert not listed & set(REMOVED_KINDS)
 
 
 def test_cannot_redefine_statement_constant(packet):
@@ -132,10 +148,25 @@ def test_independent_axiom_check(packet):
     assert "sorryAx" in result["axioms"]
 
 
-def test_native_decide_configuration_rejected_by_axiom_check(packet):
-    result = invoke(packet(), ROOT / "tests" / "controls" / "axiom" / "native-config.lean")
-    rejected(result, "disallowed axiom")
-    assert set(result["axioms"]) - AXIOMS
+def test_native_decide_configuration_rejected_by_axiom_check(packet, tmp_path):
+    # The source check now rejects `+native` before compiling, so call the certificate
+    # verifier directly to keep the independent axiom check covered.
+    control = ROOT / "tests" / "controls" / "axiom" / "native-config.lean"
+    rejected(invoke(packet(), control), "config option native is not allowed")
+    directory = packet()
+    for name, source in (("Reference", f"{FIXTURE} := True.intro\n"), ("Candidate", control.read_text())):
+        path = tmp_path / f"{name}.lean"
+        path.write_text(source)
+        subprocess.run(["lake", "env", "lean", "-R", str(tmp_path), "-o",
+                        str(path.with_suffix(".olean")), str(path)],
+                       cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=30)
+    result = subprocess.run(["lake", "-q", "--no-build", "exe", "golfcheck", "--verify",
+                             str(tmp_path / "Reference.olean"), str(tmp_path / "Candidate.olean"),
+                             "LeanGolf.fixture", str(directory / "theorem.json")],
+                            cwd=ROOT, env=ENV, check=True, capture_output=True, text=True, timeout=30)
+    certificate = json.loads(result.stdout)
+    assert certificate["reason"].startswith("disallowed axiom "), certificate
+    assert set(certificate["axioms"]) - AXIOMS
 
 
 @pytest.mark.parametrize("term,dependency", [

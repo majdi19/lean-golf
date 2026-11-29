@@ -1,4 +1,5 @@
 import Lean
+import LeanGolf.Allowlist
 
 namespace Golfcheck
 
@@ -25,6 +26,59 @@ private partial def bannedToken? : Syntax → Option String
 private def rejectTokens (stx : Syntax) : IO Unit := do
   if let some token := bannedToken? stx then
     throw <| IO.userError s!"banned token {token}"
+
+/-- Second layer behind the kind allowlist: identifiers and atoms that name code
+    evaluation, unsafe casts, or the `IO` monads. -/
+private def bannedNameParts : Array String := #[
+  "IO", "EIO", "BaseIO", "EStateM", "RealWorld", "reduceBool", "ofReduceBool",
+  "evalExpr", "evalTerm", "evalConst", "evalConstCheck", "implementedBy"
+]
+
+private def bannedAtoms : Array String := #[
+  "eval%", "decide!", "plausible", "slim_check", "bv_decide", "bv_omega", "polyrith",
+  "native", "#eval", "#print", "include_str", "load_file"
+]
+
+private partial def bannedNamePart? : Syntax → Option String
+  | .node _ _ args => args.findSome? bannedNamePart?
+  | .atom _ text =>
+    if bannedAtoms.contains text || text.startsWith "unsafe" then some text else none
+  | .ident _ _ name _ =>
+    name.components.findSome? fun part =>
+      let text := part.toString
+      if bannedNameParts.contains text || text.startsWith "unsafe" then some text else none
+  | .missing => none
+
+-- Tactic configuration terms are evaluated: some Mathlib and Aesop options use `Meta.evalExpr'`,
+-- `decide +native` runs compiled code and `grind +suggestions` consults suggestion engines.
+-- Only `+option` switches named here may appear; the corpus uses `decide +kernel` only.
+private def configItemKinds : Array String := #["posConfigItem", "negConfigItem", "valConfigItem", "config"]
+private def allowedConfigOptions : Array Name := #[`kernel]
+
+private def configItemIssue? (kind : Name) (args : Array Syntax) : Option String :=
+  match kind with
+  | .str _ last =>
+    if !configItemKinds.contains last then none else
+    -- `+x`, `-x` and `(x := v)` carry the option name second; `(config := v)` does not.
+    let option := if last != "config" && args.size ≥ 2 then args[1]!.getId else `config
+    if last == "posConfigItem" && allowedConfigOptions.contains option then none
+    else some s!"config option {option} is not allowed (see SECURITY.md)"
+  | _ => none
+
+/-- Reject the first syntax node whose kind is not in `allowedKinds`. This runs before
+    anything in the submission is elaborated, so no submitted elaborator, tactic or macro runs. -/
+private partial def disallowedSyntax? : Syntax → Option String
+  | .node _ kind args =>
+    (configItemIssue? kind args).orElse fun _ =>
+      if allowedKinds.contains kind.toString then args.findSome? disallowedSyntax?
+      else some s!"syntax {kind} is not allowed (see SECURITY.md)"
+  | _ => none
+
+def checkAllowedSyntax (stx : Syntax) : IO Unit := do
+  if let some reason := disallowedSyntax? stx then
+    throw <| IO.userError reason
+  if let some part := bannedNamePart? stx then
+    throw <| IO.userError s!"banned name {part}"
 
 def checkSyntaxErrors (messages : MessageLog) : IO Unit := do
   if let some msg := messages.toList.find? (·.severity == .error) then
@@ -57,6 +111,22 @@ def elaborateContext (env : Environment) (preamble : String) (opts : Options) :
   checkSyntaxErrors trusted.commandState.messages
   return trusted.commandState
 
+private partial def nodeKinds (stx : Syntax) (seen : NameSet) : NameSet :=
+  match stx with
+  | .node _ kind args => args.foldl (fun acc child => nodeKinds child acc) (seen.insert kind)
+  | _ => seen
+
+/-- Inspect a single submission command without expanding macros or elaborating it. -/
+def parsedKinds (input : InputContext) (ctx : ParserModuleContext)
+    (state : ModuleParserState) : IO (List String) := do
+  let (command, state, msgs) := parseCommand input ctx state {}
+  checkSyntaxErrors msgs
+  let (next, _, msgs) := parseCommand input ctx state msgs
+  checkSyntaxErrors msgs
+  unless next.isOfKind ``Command.eoi do
+    throw <| IO.userError "expected a single command"
+  return ((nodeKinds command {}).toList.map Name.toString).mergeSort
+
 def checkedProofOffset (input : InputContext) (ctx : ParserModuleContext)
     (state : ModuleParserState) (expectedName : String) : IO Nat := do
   let (command, state, messages) := parseCommand input ctx state {}
@@ -75,6 +145,8 @@ def checkedProofOffset (input : InputContext) (ctx : ParserModuleContext)
   unless value.isOfKind ``Command.declValSimple && value[2].getArgs.all Syntax.isNone &&
       value[3].isNone do
     throw <| IO.userError "expected a theorem body after := without declaration suffixes"
+  -- The whole command, statement and proof: a statement can run code while it elaborates.
+  checkAllowedSyntax command
   let (next, _, messages) := parseCommand input ctx state messages
   rejectTokens next
   unless next.isOfKind ``Command.eoi do

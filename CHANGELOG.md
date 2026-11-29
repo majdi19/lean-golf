@@ -1,5 +1,9 @@
 # Changelog
 
+## Checker hardening (2026-11-29)
+
+- **Changed** the checker to accept only syntax on a reviewed allowlist, checked before anything is compiled, and to take the verdict from a fresh container that never runs submission code. See [SECURITY.md](SECURITY.md).
+
 ## PutnamBench closed (2026-11-29)
 
 - **Closed** all 672 `putnambench-*` packets to new submissions and moved them to `data/closed/`. The [PutnamBench README](https://github.com/trishullab/PutnamBench/tree/a635813f5edf297d928f9bd5ef8324a26bdde09c#readme) says "**Do not** include proofs as confirmation in any public setting" and asks that formal proofs of its problems be discussed with the authors first. The four PutnamBench records and their proofs (PRs #32-#35) were removed from the default branch; their scores stay in the history as archived records.

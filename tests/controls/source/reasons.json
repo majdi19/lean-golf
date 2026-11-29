@@ -5,18 +5,34 @@
   "auto-implicit": "banned token set_option",
   "axiom": "banned token axiom",
   "by-elab": "banned token by_elab",
+  "compile-time-eval": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "syntax Mathlib.Meta.eval_expr is not allowed"
+  },
   "compiler-axiom": "disallowed axiom Lean.trustCompiler",
   "csimp": "banned token @[",
+  "decide-native": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "config option native is not allowed"
+  },
   "def": "plain theorem declaration",
   "elab": "banned token elab",
   "empty": "expected one plain theorem declaration",
   "end": "exactly one theorem",
   "eval": "banned token #eval",
+  "eval-in-statement": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "syntax Mathlib.Meta.eval_expr is not allowed"
+  },
   "exit": "banned token #exit",
   "extern": "banned token @[",
   "implemented-by": "banned token @[",
   "import": "unapproved import Lean",
   "instance": "plain theorem declaration",
+  "io-name": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "banned name IO"
+  },
   "kernel-option": "banned token set_option",
   "literal-delimiter": "string literals are forbidden",
   "local-import": "unapproved import OtherSubmission",
@@ -29,6 +45,10 @@
   "notation": "banned token notation",
   "of-reduce-bool": "banned token Lean.ofReduceBool",
   "partial": "banned token partial",
+  "plausible": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "syntax plausibleSyntax is not allowed"
+  },
   "prelude": "prelude",
   "pretty-print": "banned token set_option",
   "qualified-of-reduce-bool": "banned token Lean.ofReduceBool",
@@ -37,6 +57,10 @@
   "run-elab": "banned token run_elab",
   "run-meta": "banned token run_meta",
   "run-tac": "banned token run_tac",
+  "run-tac-in-by": {
+    "theorem": "minif2f-mathd_algebra_304",
+    "reason": "banned token run_tac"
+  },
   "second-theorem": "exactly one theorem",
   "set-option": "banned token set_option",
   "sorry": "banned token sorry",

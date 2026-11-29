@@ -21,6 +21,8 @@ MAX_ELAPSED_SECONDS = 120
 LEAN_MEMORY_MIB = 16384
 MAX_DIAGNOSTIC_BYTES = 4096
 MAX_RESULT_BYTES = 1024**2
+# A one-theorem module is far smaller. The compile container's file-size limit is larger.
+MAX_OLEAN_BYTES = 64 * 1024**2
 CHAR_LITERAL = re.compile(r"'(?:[^'\\\n\r]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.))'")
 REFERENCE_IMPORT = re.compile(r"(?m)^import [^\s]+[ \t]*\n")
 
@@ -233,7 +235,26 @@ def replay_record(name, scratch, env):
          name, str(config)], scratch, deadline, env)
 
 
-def check(executable, packet, source, verdict):
+def read_olean(path):
+    """Read a compiled module produced by another process, which may be hostile."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as module:
+        if not stat.S_ISREG(os.fstat(module.fileno()).st_mode):
+            raise Rejected("compiled submission must be a regular file")
+        data = module.read(MAX_OLEAN_BYTES + 1)
+    if not data or len(data) > MAX_OLEAN_BYTES:
+        raise Rejected("compiled submission is empty or exceeds 64 MiB")
+    return data
+
+
+# Stages. ONE_PROCESS compiles and verifies in one process tree: for a local check of a trusted
+# proof only, since the compile runs submission code with the checker's permissions.
+# CI splits it: COMPILE runs in a throwaway container and only writes the .olean, and VERIFY runs
+# in a fresh container that never elaborates the submission (see SECURITY.md).
+ONE_PROCESS, COMPILE, VERIFY = "--one-process", "--compile-only", "--verify-compiled"
+
+
+def check(executable, packet, source, verdict, stage=ONE_PROCESS, olean=None):
     deadline = time.monotonic() + MAX_ELAPSED_SECONDS
     raw, text = read_source(source)
     clean = strip_comments(text).encode("utf-8")
@@ -250,10 +271,22 @@ def check(executable, packet, source, verdict):
         policy_file = scratch / "policy.json"
         policy_file.write_text(json.dumps(policy), encoding="utf-8")
         header, offset = lint(executable, submission, clean, policy, preamble, scratch, deadline, env)
-        if preamble:
-            submission.write_bytes(add_context(clean, header, preamble))
+        if stage == VERIFY:
+            # Never elaborate the submission here. Read only the certificate the compile stage wrote.
+            submission.unlink()
+            submission_olean = str(submission.with_suffix(".olean"))
+            Path(submission_olean).write_bytes(read_olean(olean))
+        else:
+            if preamble:
+                submission.write_bytes(add_context(clean, header, preamble))
+            submission_olean = compile_lean(submission, "submission compilation", scratch, deadline, env)
+            if stage == COMPILE:
+                data = read_olean(submission_olean)
+                fd = os.open(olean, os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW)
+                with os.fdopen(fd, "wb") as out:
+                    out.write(data)
+                return
         reference.write_text(reference_text, encoding="utf-8")
-        submission_olean = compile_lean(submission, "submission compilation", scratch, deadline, env)
         reference_olean = compile_lean(reference, "reference compilation", scratch, deadline, env)
 
         certificate = json.loads(run(
@@ -314,12 +347,21 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     verdict = {"valid": False, "score": None, "statement_hash": "", "axioms": [], "reason": ""}
     try:
-        executable, theorem_dir, submission = sys.argv[1:]
+        executable, stage, *paths = sys.argv[1:]
         executable = str(Path(executable).resolve())
-        if theorem_dir == "--statement":
-            verdict.update(valid=True, statement_hash=check_statement(executable, Path(submission)))
+        if stage == "--statement" and len(paths) == 1:
+            verdict.update(valid=True, statement_hash=check_statement(executable, Path(paths[0])))
+        elif stage == ONE_PROCESS and len(paths) == 2:
+            check(executable, Path(paths[0]), Path(paths[1]), verdict)
+        elif stage in (COMPILE, VERIFY) and len(paths) == 3:
+            check(executable, Path(paths[0]), Path(paths[1]), verdict, stage, Path(paths[2]))
+            if stage == COMPILE:
+                print(json.dumps({"compiled": True}))
+                return 0
         else:
-            check(executable, Path(theorem_dir), Path(submission), verdict)
+            raise ValueError("usage: check_source.py GOLFCHECK (--one-process THEOREM_DIR FILE | "
+                             "--compile-only THEOREM_DIR FILE OUT.olean | "
+                             "--verify-compiled THEOREM_DIR FILE IN.olean | --statement THEOREM_DIR)")
     except (Rejected, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         verdict["reason"] = str(error)
     except KeyboardInterrupt:

@@ -48,9 +48,10 @@ Refresh the toolchain and cache when the pinned versions change. Once the cache
 is in place, checking a short proof took about 22 s on an M1 Max (56 s the
 first time).
 
-Checking a proof runs its Lean code on your machine. The checker rejects the
-banned commands above before it compiles anything, but native Lean has no
-sandbox. To check someone else's proof, use Docker below, which runs with no
+Checking a proof runs its Lean code on your machine, in the same process tree
+that prints the verdict. The checker rejects syntax outside its allowlist
+before it compiles anything, but native Lean has no sandbox. To check someone
+else's proof, use the two-container Docker check below, which runs with no
 network and no added privileges.
 
 ### Docker
@@ -74,6 +75,14 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --mount "type=bind,src=$PWD/theorems,dst=/opt/lean-golf/theorems,readonly" \
   --mount "type=bind,src=$PWD/submissions/SLUG/LOGIN.lean,dst=/Submission.lean,readonly" \
   "$(bash scripts/image-ref.sh)" lake exe golfcheck theorems/SLUG /Submission.lean
+```
+
+That single container compiles and verifies in one process tree. To run the
+CI's split check from a committed checkout, where a fresh container that never
+runs the proof's code prints the verdict, use:
+
+```sh
+python3 scripts/ci.py local theorems/SLUG submissions/SLUG/LOGIN.lean
 ```
 
 The pinned toolchain, file format, and result schema are in [INTERFACE.md](INTERFACE.md).

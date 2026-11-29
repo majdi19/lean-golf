@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+from stat import S_ISREG
 import subprocess
 import tarfile
 import tempfile
@@ -222,6 +223,61 @@ def check_result(result, code, statement_hash):
     return result
 
 
+MAX_OLEAN_BYTES = 64 * 1024**2
+MAX_DIAGNOSTIC_CHARS = 1000
+
+
+def container(name, image, timeout, mounts, stage, slug, extra=()):
+    command = [
+        "docker", "run", "--rm", "--name", name, "--pull", "never", "--network", "none",
+        "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "--memory", "10g", "--cpus", "2", "--pids-limit", "128", "--log-driver", "none",
+        "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,uid=10001,gid=10001,mode=0700", *extra,
+    ]
+    for src, dst, mode in mounts:
+        command += ["--mount", f"type=bind,src={src},dst={dst}" + (",readonly" if mode == "ro" else "")]
+    return command + [image, "timeout", "--kill-after=3s", f"{timeout}s",
+                      "sh", "/source/scripts/in-container.sh", stage, slug]
+
+
+def run_container(command, name, deadline):
+    with tempfile.TemporaryFile() as output:
+        try:
+            # Limit stdout on disk and suppress untrusted subprocess output in Actions logs.
+            bounded = ["sh", "-c", 'ulimit -f 256; exec "$@"', "golfcheck", *command]
+            run = subprocess.run(bounded, stdout=output, stderr=subprocess.DEVNULL,
+                                 timeout=max(1, deadline - monotonic()))
+        finally:
+            subprocess.run(["docker", "kill", name], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=5)
+        output.seek(0)
+        return run.returncode, output.read(128 * 1024)
+
+
+def compile_diagnostic(output):
+    # The compile container ran the submission's code, so its output can only explain a rejection.
+    try:
+        reason = json.loads(output.splitlines()[0]).get("reason")
+    except (ValueError, IndexError, AttributeError):
+        reason = None
+    if not isinstance(reason, str) or not reason:
+        return "submission compilation failed"
+    return reason[:MAX_DIAGNOSTIC_CHARS]
+
+
+def copy_certificate(compiled, target):
+    # Read the compile container's single output file once, bounded, into a fresh file for (B).
+    info = os.lstat(compiled)
+    if not S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_OLEAN_BYTES:
+        return False
+    with open(compiled, "rb") as source:
+        data = source.read(MAX_OLEAN_BYTES + 1)
+    if not 0 < len(data) <= MAX_OLEAN_BYTES:
+        return False
+    target.write_bytes(data)
+    return True
+
+
 def run_checker(root, item, statement_hash):
     image = subprocess.check_output(["bash", "scripts/image-ref.sh"], cwd=root, text=True).strip()
     cached = subprocess.run(["docker", "image", "inspect", image], stdout=subprocess.DEVNULL,
@@ -229,10 +285,9 @@ def run_checker(root, item, statement_hash):
     if cached.returncode:
         # A cold pull of the Mathlib image takes about 90 s; it has its own budget, outside the checker's.
         subprocess.run(["docker", "pull", "-q", image], check=True, timeout=240)
-    # Original verification and record replay each have a 120 s deadline.
-    container_timeout = 260
-    deadline = monotonic() + container_timeout + 5
-    name = f"lean-golf-{uuid4().hex}"
+    # (A) lint and submission compilation, then (B) original verification and record replay.
+    # Each check stage has a 120 s deadline; the rest is for building golfcheck in each container.
+    compile_timeout, verify_timeout = 200, 260
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)
         source = temp / "source"
@@ -243,31 +298,36 @@ def run_checker(root, item, statement_hash):
             tar.extractall(source, filter="data")
         proof = temp / "Submission.lean"
         proof.write_bytes(item.content)
+        # (A) can write only this one bind-mounted file, capped by its file-size limit.
+        compiled = temp / "compiled.olean"
+        compiled.touch()
+        compiled.chmod(0o666)
+        name = f"lean-golf-compile-{uuid4().hex}"
+        code, output = run_container(container(
+            name, image, compile_timeout,
+            [(source, "/source", "ro"), (proof, "/Submission.lean", "ro"),
+             (compiled, "/out/GolfSubmission.olean", "rw")],
+            "compile", item.slug, ("--ulimit", "fsize=268435456")),
+            name, monotonic() + compile_timeout + 5)
+        certificate = temp / "certificate"
+        certificate.mkdir()
+        if code != 0 or not copy_certificate(compiled, certificate / "GolfSubmission.olean"):
+            return invalid(compile_diagnostic(output))
+        compiled.unlink()
 
-        command = [
-            "docker", "run", "--rm", "--name", name, "--pull", "never", "--network", "none",
-            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-            "--memory", "10g", "--cpus", "2", "--pids-limit", "128", "--log-driver", "none",
-            "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,uid=10001,gid=10001,mode=0700",
-            "--mount", f"type=bind,src={source},dst=/source,readonly",
-            "--mount", f"type=bind,src={proof},dst=/Submission.lean,readonly",
-            image, "timeout", "--kill-after=3s", f"{container_timeout}s",
-            "sh", "/source/scripts/in-container.sh", item.slug,
-        ]
-        with tempfile.TemporaryFile() as output:
-            try:
-                # Limit stdout on disk and suppress untrusted subprocess output in Actions logs.
-                bounded = ["sh", "-c", 'ulimit -f 256; exec "$@"', "golfcheck", *command]
-                run = subprocess.run(bounded, stdout=output, stderr=subprocess.DEVNULL,
-                                     timeout=max(1, deadline - monotonic()))
-            finally:
-                subprocess.run(["docker", "kill", name], stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, timeout=5)
-            output.seek(0)
-            lines = output.read(128 * 1024).splitlines()
-            if len(lines) != 1:
-                raise RuntimeError("The checker did not return exactly one JSON line.")
-            return check_result(json.loads(lines[0]), run.returncode, statement_hash)
+        # (B) is a fresh container. It rebuilds the checker and the reference from the trusted
+        # checkout, reads the certificate read-only, and prints the only verdict ci.py accepts.
+        name = f"lean-golf-verify-{uuid4().hex}"
+        code, output = run_container(container(
+            name, image, verify_timeout,
+            [(source, "/source", "ro"), (proof, "/Submission.lean", "ro"),
+             (certificate / "GolfSubmission.olean", "/certificate/GolfSubmission.olean", "ro")],
+            "verify", item.slug),
+            name, monotonic() + verify_timeout + 5)
+        lines = output.splitlines()
+        if len(lines) != 1:
+            raise RuntimeError("The checker did not return exactly one JSON line.")
+        return check_result(json.loads(lines[0]), code, statement_hash)
 
 
 def theorem(root, slug):
@@ -472,10 +532,28 @@ def publish_record(api, branch, receipt):
     raise RuntimeError("The default branch changed repeatedly. Rerun the trusted publishing job.")
 
 
+def check_local(theorem_dir, proof):
+    """Run the two-container check on a local file against the committed checkout (no GitHub)."""
+    root = Path.cwd()
+    slug = Path(theorem_dir).name
+    content = Path(proof).read_bytes()
+    if len(content) > MAX_BYTES:
+        raise SystemExit("The submission exceeds 64 KB.")
+    expected_hash, _, _ = theorem(root, slug)
+    result = run_checker(root, Submission(0, "", 0, slug, "", str(proof), content), expected_hash)
+    print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    return 0 if result["valid"] else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["check", "verify", "publish"])
+    parser.add_argument("mode", choices=["check", "verify", "publish", "local"])
+    parser.add_argument("paths", nargs="*", help="local: THEOREM_DIR FILE.lean")
     args = parser.parse_args()
+    if args.mode == "local":
+        if len(args.paths) != 2:
+            parser.error("local needs THEOREM_DIR FILE.lean")
+        raise SystemExit(check_local(*args.paths))
     event = read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
     # check and verify read with the job's read-only token: unauthenticated API calls share a 60/hour limit per
     # runner IP and failed the first real check (11-27). The untrusted proof never sees it (the container gets no env).

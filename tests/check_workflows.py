@@ -27,7 +27,7 @@ def check():
 
     check_job = field(field(check_workflow, "jobs"), "check")
     assert not re.search(r"^(?:permissions|environment|container):", check_job, re.MULTILINE)
-    assert field(check_job, "timeout-minutes") == "12"
+    assert field(check_job, "timeout-minutes") == "16"
     assert "python3 scripts/ci.py check" in check_job
     assert "path: result.json" in check_job
 
@@ -58,7 +58,10 @@ def check():
     ci = (ROOT / "scripts" / "ci.py").read_text()
     container = (ROOT / "scripts/in-container.sh").read_text()
     assert '"/source/scripts/in-container.sh"' in ci
-    assert "export LEAN_GOLF_RECORD_REPLAY=1\nexec lake exe golfcheck" in container
+    # Two containers: the compile stage writes one file; a fresh verify stage prints the verdict.
+    assert "exec lake exe golfcheck --compile-only" in container
+    assert "export LEAN_GOLF_RECORD_REPLAY=1\nexec lake exe golfcheck --verify-compiled" in container
+    assert '"compile", item.slug' in ci and '"verify", item.slug' in ci
     assert '"--network", "none"' in ci
     assert "merge_method=\"squash\"" in ci
     assert "expectedHeadOid=base" in ci

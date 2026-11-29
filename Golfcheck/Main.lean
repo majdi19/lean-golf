@@ -34,6 +34,11 @@ unsafe def main (args : List String) : IO UInt32 := do
       let fingerprint ← fingerprintStatement reference draft name.toName allowed
       IO.println (toJson fingerprint).compress
       return 0
+    | ["--syntax-kinds", job] =>
+      setMemoryLimit memoryLimit
+      initSearchPath (← findSysroot)
+      collectKinds job
+      return 0
     | ["--statement-batch", job] =>
       setMemoryLimit memoryLimit
       initSearchPath (← findSysroot)
@@ -57,10 +62,22 @@ unsafe def main (args : List String) : IO UInt32 := do
         args := #["-I", "scripts/check_source.py", (← IO.appPath).toString, "--statement", theoremDir]
       }
       return ← child.wait
+    -- One process tree compiles and verifies: the proof's code runs unsandboxed. CI uses the
+    -- two-container check instead (scripts/ci.py, SECURITY.md).
     | [theoremDir, file] =>
       let child ← IO.Process.spawn {
         cmd := "python3"
-        args := #["-I", "scripts/check_source.py", (← IO.appPath).toString, theoremDir, file]
+        args := #["-I", "scripts/check_source.py", (← IO.appPath).toString, "--one-process",
+          theoremDir, file]
+      }
+      return ← child.wait
+    | [stage, theoremDir, file, olean] =>
+      unless stage == "--compile-only" || stage == "--verify-compiled" do
+        return ← reject s!"unknown stage {stage}"
+      let child ← IO.Process.spawn {
+        cmd := "python3"
+        args := #["-I", "scripts/check_source.py", (← IO.appPath).toString, stage, theoremDir, file,
+          olean]
       }
       return ← child.wait
     | _ => reject "usage: lake exe golfcheck THEOREM_DIR FILE.lean, or --statement THEOREM_DIR"

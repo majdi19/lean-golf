@@ -31,7 +31,9 @@ forbidden constant directly.
 Source lint (before compiling): only `import` of modules in theorem.json; no sorry, admit, native_decide, Lean.ofReduceBool,
 axiom, opaque, macro, macro_rules, syntax, notation, infix/prefix/postfix, elab, run_cmd, run_tac, run_elab, #eval, #exit,
 set_option, attribute or @[...] attributes, implemented_by, extern, unsafe, partial, namespace/section/open/variable/universe
-lines, or any declaration other than the one theorem. Max 64 KB.
+lines, or any declaration other than the one theorem. Max 64 KB. Every syntax node of the theorem, statement and proof
+must have a kind listed in LeanGolf/Allowlist.lean; tactic options may only be `+name` switches and not `+native`; names
+with an `unsafe` prefix or an `IO`, `EIO`, `BaseIO` or `reduceBool` component are rejected (see SECURITY.md).
 
 Score (default `score_v1`, pluggable): count of non-whitespace characters in the proof after `:=`, comments stripped. The first
 valid proof sets an open theorem's record. For a recorded theorem, a submission counts when strictly lower than the record.
