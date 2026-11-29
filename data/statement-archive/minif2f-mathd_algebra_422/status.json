@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "19cc09fe3347f726a58da8d4501966f4601a70fa018ac44687990c289e95f83e",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L266",
+  "reason": "Verify that 47/24 satisfies the inverse-function equation, as requested by “find a value”. The former direction only restricted a presumed solution.",
+  "replacement_statement_hash": "dc07d6add033b13d42a81316d58c3c658a2628cf16746430683728ef700e3150",
+  "slug": "minif2f-mathd_algebra_422",
+  "upstream": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L219"
+}
