@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "b00d4a87b61fd5dc14081346542b5506206d54e8920bfc71b016b9980cbefd93",
+  "evidence": "https://www.imo-official.org/problems/1961/eng.pdf",
+  "reason": "State existence of distinct positive solutions if and only if the parameters satisfy the bounds. The old declaration only proved necessity for a given solution.",
+  "replacement_statement_hash": "c0850b273cbdb7d8f6590ef32d735abb92d5e424e599f1ac06357ada8abf8f57",
+  "slug": "minif2f-imo_1961_p1",
+  "upstream": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L65"
+}
