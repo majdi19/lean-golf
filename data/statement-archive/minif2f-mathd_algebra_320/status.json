@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "9784eef264bf54092a6d92f3bb541c9fafaa209d2daa314f8b63387f9983cb88",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L178",
+  "reason": "Express that the radical representation is in lowest terms, rather than assuming the requested denominator equals two.",
+  "replacement_statement_hash": "6ad524aec484a11dc49855cbb36f66874cf75a395df2e040708b2db59fc8df84",
+  "slug": "minif2f-mathd_algebra_320",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L178"
+}

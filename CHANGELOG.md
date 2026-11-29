@@ -2,6 +2,7 @@
 
 ## Open theorem re-audit
 
+- **Fixed** `minif2f-mathd_algebra_320`. Express that the radical representation is in lowest terms, rather than assuming the requested denominator equals two. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L178)
 - **Fixed** `minif2f-mathd_algebra_149`. Restore x² + 9 on the lower branch. The former constant 5 misstated the defining function even though both variants had the same sum at level 10. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L56)
 - **Fixed** `minif2f-imo_1997_p5`. Show that all three listed pairs actually satisfy the exponential equation as well as that they exhaust the solutions. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1997P5.lean#L63) · [Contest evidence](https://www.imo-official.org/problems/1997/eng.pdf)
 - **Fixed** `minif2f-imo_1992_p1`. Show that both listed triples satisfy divisibility as well as that they exhaust the solutions. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1992P1.lean#L32) · [Contest evidence](https://www.imo-official.org/problems/1992/eng.pdf)
