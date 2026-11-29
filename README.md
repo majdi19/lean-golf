@@ -70,3 +70,17 @@ the PR, squash-merges verified improvements, and publishes the record.
 [Security model](SECURITY.md)
 
 Maintainers can add theorem packets with a PR. [Contributing](CONTRIBUTING.md) · [Repository setup](docs/MAINTAINERS.md)
+
+## How I prevent cheating
+
+I don't want anybody to be able to cheat here.
+
+| Check | Run on |
+| --- | --- |
+| The proof is verified offline against the exact statement, with only propext, Classical.choice and Quot.sound, and no sorry. | Every PR |
+| A proof of a changed statement is rejected. | Every PR |
+| The 56 red-team proofs from 2026-11-28 are rejected. | Every commit |
+| Every open statement was compared with its pinned upstream, and a disproof was tried on each one. False or wrong statements were fixed or removed. | [CHANGELOG.md](CHANGELOG.md) lists each one |
+
+Let me know in an issue if it needs more.
+
