@@ -1,16 +1,25 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Copyright (c) 2023 The Compfiles Contributors. All rights reserved. Authors: Roozbeh Yousefzadeh, Ilmārs Cīrulis",
   "difficulty": "imo",
   "forbidden": [],
   "imports": [
-    "Mathlib"
+    "Mathlib.Algebra.Order.Ring.Star",
+    "Mathlib.Analysis.Normed.Ring.Lemmas",
+    "Mathlib",
+    "Mathlib.Tactic.IntervalCases"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "name": "LeanGolf.minif2f.imo_1997_p5",
   "slug": "minif2f-imo_1997_p5",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Test/imo_1997_p5.lean",
-  "statement_hash": "bc9a89870e11ef916e59fafcb28fa61e0aa1e1b59bbdca71cabd70c291e53603",
+  "source_imports": [
+    "Mathlib.Algebra.Order.Ring.Star",
+    "Mathlib.Analysis.Normed.Ring.Lemmas",
+    "Mathlib.Algebra.Order.Star.Int",
+    "Mathlib.Tactic.IntervalCases"
+  ],
+  "source_url": "https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1997P5.lean#L63",
+  "statement_hash": "a83244a5ba3ceffad211f2d3b2c5ddf21add125ebd061651207162ee84d64f01",
   "title": "imo_1997_p5"
 }

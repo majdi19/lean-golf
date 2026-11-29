@@ -1,9 +1,13 @@
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib
+import Mathlib.Tactic.IntervalCases
 
-open BigOperators Real Nat Topology Rat
+noncomputable section
 
-theorem LeanGolf.minif2f.imo_1997_p5
-  (x y : ℕ)
-  (h₀ : 0 < x ∧ 0 < y)
-  (h₁ : x^(y^2) = y^x) :
-  (x, y) = (1, 1) ∨ (x, y) = (16, 2) ∨ (x, y) = (27, 3) := by sorry
+namespace Imo1997P5
+
+abbrev solution_set : Set (ℕ × ℕ) := {(1, 1), (16, 2), (27, 3)}
+
+theorem _root_.LeanGolf.minif2f.imo_1997_p5 (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
+    a ^ (b ^ 2) = b ^ a ↔ (a, b) ∈ solution_set := by sorry

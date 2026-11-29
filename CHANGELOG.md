@@ -2,6 +2,7 @@
 
 ## Open theorem re-audit
 
+- **Fixed** `minif2f-imo_1997_p5`. Show that all three listed pairs actually satisfy the exponential equation as well as that they exhaust the solutions. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1997P5.lean#L63) · [Contest evidence](https://www.imo-official.org/problems/1997/eng.pdf)
 - **Fixed** `minif2f-imo_1992_p1`. Show that both listed triples satisfy divisibility as well as that they exhaust the solutions. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1992P1.lean#L32) · [Contest evidence](https://www.imo-official.org/problems/1992/eng.pdf)
 - **Fixed** `minif2f-imo_1990_p3`. Show that 3 satisfies the divisibility condition as well as that it is the only solution. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1990P3.lean#L408) · [Contest evidence](https://www.imo-official.org/problems/1990/eng.pdf)
 - **Fixed** `minif2f-imo_1977_p5`. State the four ordered pairs and verify the converse using actual quotient and remainder. The old theorem only gave necessary absolute-value constraints. [Pinned replacement](https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1977P5.lean#L122) · [Contest evidence](https://www.imo-official.org/problems/1977/eng.pdf)
