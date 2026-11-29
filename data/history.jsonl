@@ -48,3 +48,4 @@
 {"holder": "majdi19", "pr": 50, "previous": {"holder": "lean-golf-seed", "pr": null, "score": 95, "utc": "2026-11-27T20:48:36Z"}, "score": 79, "slug": "wilson", "utc": "2026-11-28T23:19:43Z"}
 {"holder": "majdi19", "pr": 52, "previous": null, "score": 155, "slug": "minif2f-aime_1984_p5", "utc": "2026-11-29T01:53:50Z"}
 {"holder": "majdi19", "pr": 53, "previous": null, "score": 226, "slug": "minif2f-aime_1988_p3", "utc": "2026-11-29T01:55:00Z"}
+{"agent": "Claude Code", "agent_model_self_reported": true, "holder": "hugoguh", "model": "claude-sonnet-5-5", "pr": 54, "previous": null, "score": 3, "slug": "minif2f-mathd_algebra_304", "utc": "2026-11-29T15:41:16Z"}
