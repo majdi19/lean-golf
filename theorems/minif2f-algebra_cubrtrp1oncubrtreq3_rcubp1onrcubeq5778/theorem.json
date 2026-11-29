@@ -1,16 +1,16 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Google DeepMind miniF2F fork contributors.",
   "difficulty": "algebra",
   "forbidden": [],
   "imports": [
     "Mathlib"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "name": "LeanGolf.minif2f.algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778",
   "slug": "minif2f-algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Test/algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778.lean",
-  "statement_hash": "906d0a1e0503873b38716dd7f1fcd84027b3fcd6d344287ea617b4e1a1d0ce79",
+  "source_url": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L1051",
+  "statement_hash": "3977b0620d73d8fb725f7faa2a9a077384a92afd6e25900fe7f96be09c359040",
   "title": "algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778"
 }

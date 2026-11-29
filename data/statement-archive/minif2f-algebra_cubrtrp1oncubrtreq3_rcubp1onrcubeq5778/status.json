@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "906d0a1e0503873b38716dd7f1fcd84027b3fcd6d344287ea617b4e1a1d0ce79",
+  "evidence": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L1051",
+  "reason": "Require a positive base. Lean's fractional power on a negative argument is not the signed real cube root, and a negative argument satisfies the old hypothesis with a negative conclusion value.",
+  "replacement_statement_hash": "3977b0620d73d8fb725f7faa2a9a077384a92afd6e25900fe7f96be09c359040",
+  "slug": "minif2f-algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L1051"
+}
