@@ -2,6 +2,7 @@
 
 ## Open theorem re-audit
 
+- **Fixed** `minif2f-amc12a_2002_p12`. Prove existence and uniqueness of the eligible coefficient. The question asks how many coefficients yield two prime roots, and the old conclusion supplies only a necessary value. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L213) · [Contest evidence](https://artofproblemsolving.com/wiki/index.php/2002_AMC_12A_Problems/Problem_12)
 - **Fixed** `minif2f-algebra_cubrtrp1oncubrtreq3_rcubp1onrcubeq5778`. Require a positive base. Lean's fractional power on a negative argument is not the signed real cube root, and a negative argument satisfies the old hypothesis with a negative conclusion value. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Test.lean#L1051)
 - **Fixed** `compfiles-imo1966_p4`. Exclude only dyadic multiples through exponent n as in the official problem. The original Compfiles packet excluded dyadic multiples at every denominator. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L1379) · [Contest evidence](https://www.imo-official.org/problems/1966/eng.pdf)
 ## False statements reported by contributors

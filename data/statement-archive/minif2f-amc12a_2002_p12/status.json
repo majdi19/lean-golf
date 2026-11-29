@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "7c84c097320ad7380a081d4bea5a4af06e766109bf4fa7086674b619b26cd173",
+  "evidence": "https://artofproblemsolving.com/wiki/index.php/2002_AMC_12A_Problems/Problem_12",
+  "reason": "Prove existence and uniqueness of the eligible coefficient. The question asks how many coefficients yield two prime roots, and the old conclusion supplies only a necessary value.",
+  "replacement_statement_hash": "b803f6b00742d48006ae095b69fdebbce518e773cbfad11e0327327dfca148e1",
+  "slug": "minif2f-amc12a_2002_p12",
+  "upstream": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L213"
+}

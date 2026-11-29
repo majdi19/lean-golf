@@ -2,5 +2,5 @@ import Mathlib
 
 open BigOperators Real Nat Topology Rat
 
-theorem LeanGolf.minif2f.amc12a_2002_p12 (f : ℝ → ℝ) (k : ℝ) (a b : ℕ) (h₀ : ∀ x, f x = x ^ 2 - 63 * x + k)
-  (h₁ : f a = 0 ∧ f b = 0) (h₂ : a ≠ b) (h₃ : Nat.Prime a ∧ Nat.Prime b) : k = 122 := by sorry
+theorem LeanGolf.minif2f.amc12a_2002_p12 : ∃! k, ∃ (x₁ x₂ : ℕ), x₁ ≠ x₂ ∧ (x₁^2 - 63 * x₁ + k : ℤ) = 0 ∧ (x₂^2 - 63 * x₂ + k : ℤ) = 0 ∧ Nat.Prime x₁ ∧ Nat.Prime x₂ := by
+  sorry
