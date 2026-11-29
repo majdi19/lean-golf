@@ -2,4 +2,6 @@ import Mathlib
 
 open BigOperators Real Nat Topology Rat
 
-theorem LeanGolf.minif2f.mathd_numbertheory_33 (n : ℕ) (h₀ : n < 398) (h₁ : n * 7 % 398 = 1) : n = 57 := by sorry
+theorem LeanGolf.minif2f.mathd_numbertheory_33 (n : ℕ) (hn : n = 57) :
+  0 ≤ n ∧ n < 398 ∧ n * 7 ≡ 1 [MOD 398] := by
+  sorry

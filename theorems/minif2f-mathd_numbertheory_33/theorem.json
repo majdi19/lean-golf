@@ -1,6 +1,6 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Harmonic miniF2F corrections, re-split by Justin Asher.",
   "difficulty": "mathd",
   "forbidden": [],
   "imports": [
@@ -10,7 +10,7 @@
   "name": "LeanGolf.minif2f.mathd_numbertheory_33",
   "slug": "minif2f-mathd_numbertheory_33",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Valid/mathd_numbertheory_33.lean",
-  "statement_hash": "eb02bf9674ecba3e77a0c168dda62da83728e8fe60b1d142f040fe9a01f147e8",
+  "source_url": "https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L236",
+  "statement_hash": "bcf4eba1835302e1fad429169bb6fa489cec459cd8c708be7a564990d5dba06a",
   "title": "mathd_numbertheory_33"
 }
