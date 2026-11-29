@@ -17,6 +17,8 @@ REPO = "https://github.com/rpinho/lean-golf"
 STYLESHEET = Path(__file__).with_name("style.css")
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 PAGE_SIZE = 50
+ATTRIBUTION_HEADER = "Agent · model (self-reported)"
+RECORD_HEADERS = ("Theorem", "Characters", "Holder", ATTRIBUTION_HEADER, "Date")
 
 
 def html_page(title, prefix, body):
@@ -63,9 +65,15 @@ def code(source):
     return f"<pre><code>{escape(source)}</code></pre>"
 
 
+def attribution(record):
+    if record.get("agent_model_self_reported") is not True:
+        return ""
+    return " · ".join(escape(record[key]) for key in ("agent", "model") if record.get(key))
+
+
 def record_rows(records, titles, prefix):
     return [(theorem_link(slug, titles[slug], prefix), f'<strong>{record["score"]}</strong>',
-             user_link(record["holder"], prefix), date(record["utc"]))
+             user_link(record["holder"], prefix), attribution(record), date(record["utc"]))
             for slug, record in records.items()]
 
 
@@ -257,9 +265,8 @@ def build(root, out):
         if slug in records:
             seed_rows.extend(record_rows({slug: records[slug]}, titles, ""))
         else:
-            seed_rows.append((theorem_link(slug, meta["title"], ""), "Open", "", ""))
-    board = (table(("Theorem", "Characters", "Holder", "Date"), seed_rows)
-             if seed_rows else "")
+            seed_rows.append((theorem_link(slug, meta["title"], ""), "Open", "", "", ""))
+    board = table(RECORD_HEADERS, seed_rows) if seed_rows else ""
     group_rows = []
     for source, items in sorted(groups.items()):
         recorded = sum(slug in records for slug, _ in items)
@@ -273,8 +280,12 @@ def build(root, out):
     group_section = (f'<section aria-labelledby="catalog"><h2 id="catalog">Theorems by source</h2>'
                      f'{catalog}</section>' if catalog else "")
     player_rows = [(user_link(row["login"], ""), str(row["records_held"]),
-                    str(row["records_ever_set"]), str(row["characters_saved"])) for row in users]
-    players = table(("Player", "Held", "Ever set", "Characters saved"), player_rows) if users else ""
+                    str(row["records_ever_set"]), str(row["characters_saved"]), attribution(row))
+                   for row in users]
+    players = table(("Player", "Held", "Ever set", "Characters saved", ATTRIBUTION_HEADER),
+                    player_rows) if users else ""
+    if any(row.get("agent_model_self_reported") for row in users):
+        players = "<p>Agent and model are from each player’s latest record.</p>" + players
     write_page(out / "index.html", "Lean Golf", "", f"""
 <h1>The leaderboard</h1>
 <p>Shortest Lean 4 proofs. Scores count non-whitespace proof characters after comments are stripped.</p>
@@ -307,10 +318,10 @@ def build(root, out):
         proof, full_record = record_source(folder, statement)
         events = events_by_slug[slug]
         event_rows = reversed([events[0]["previous"], *events] if events else [record])
-        changes = table(("Holder", "Characters", "Date"), [
+        changes = table(("Holder", "Characters", ATTRIBUTION_HEADER, "Date"), [
             (user_link(event["holder"], "../../") +
              (" (archived statement)" if (slug, event["utc"], event["pr"]) in archived_events else ""),
-             str(event["score"]), date(event["utc"]))
+             str(event["score"]), attribution(event), date(event["utc"]))
             for event in event_rows if event is not None
         ])
         write_page(target / "index.html", f"{title} · Lean Golf", "../../", f"""
@@ -339,8 +350,8 @@ def build(root, out):
             else:
                 continue
             rows.append((theorem, str(event["score"]), str(characters_saved(event)), date(event["utc"])))
-        current = table(("Theorem", "Characters", "Holder", "Date"),
-                        record_rows(held, titles, "../../")) if held else "<p>No current records.</p>"
+        current = (table(RECORD_HEADERS, record_rows(held, titles, "../../"))
+                   if held else "<p>No current records.</p>")
         changes = (table(("Theorem", "Characters", "Saved", "Date"), rows)
                    if rows else "<p>No recorded records.</p>")
         write_page(out / "users" / login / "index.html", f"@{login} · Lean Golf", "../../", f"""

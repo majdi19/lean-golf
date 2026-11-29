@@ -7,6 +7,8 @@ theorem declaration from `Statement.lean`, including its name and type across
 all lines, and replace the proof after `:=`. The checker automatically supplies
 the trusted statement context between the imports and the declaration.
 
+I can add optional `Agent: <name>` and `Model: <name>` lines to my PR body.
+
 Score counts non-whitespace characters in the proof after comments are stripped.
 An open theorem's first valid proof sets the record. A strictly lower score
 beats an existing record.

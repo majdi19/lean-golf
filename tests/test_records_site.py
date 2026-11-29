@@ -91,6 +91,47 @@ def run_build(root, out):
                     "--out", out], check=True)
 
 
+def test_leaderboard_shows_each_records_own_attribution(tmp_path):
+    root = shutil.copytree(FIXTURE, tmp_path / "fixture")
+    second = "second-theorem"
+    packet = root / "theorems" / SLUG
+    other = root / "theorems" / second
+    other.mkdir()
+    shutil.copyfile(packet / "Statement.lean", other / "Statement.lean")
+    write_json(other / "theorem.json", dict(read_json(packet / "theorem.json"), slug=second,
+                                            title="Second theorem"))
+    proof = (packet / "Record.lean").read_bytes()
+    apply(root, SLUG, "Player", 11, TIMESTAMP, proof, RESULT,
+          pr_body="Agent: Tool A\nModel: Model A")
+    out = tmp_path / "site"
+
+    def board_cells():
+        run_build(root, out)
+        page = (out / "index.html").read_text()
+        tables = []
+        for section in ("records", "players"):
+            html = page.split(f'<section aria-labelledby="{section}">')[1].split("</section>")[0]
+            table = ET.fromstring(html[html.index("<table>"):html.index("</table>") + 8])
+            headers = [th.text for th in table.findall("thead/tr/th")]
+            column = headers.index("Agent · model (self-reported)")
+            tables.append({"".join(row[0].itertext()): row[column].text
+                           for row in table.findall("tbody/tr")})
+        return tables
+
+    seeds, players = board_cells()
+    assert seeds == {"Infinitely many primes": "Tool A · Model A", "Second theorem": None}
+    assert players == {"@player": "Tool A · Model A", "@fixture-player": None}
+    apply(root, second, "Player", 12, TIMESTAMP, proof, RESULT, pr_body="Model: Model B")
+    seeds, players = board_cells()
+    assert seeds == {"Infinitely many primes": "Tool A · Model A", "Second theorem": "Model B"}
+    assert players["@player"] == "Model B"
+    apply(root, second, "Player", 13, TIMESTAMP, proof, dict(RESULT, score=7))
+    seeds, players = board_cells()
+    assert seeds["Second theorem"] is None and players["@player"] is None
+    board = read_json(root / "data" / "leaderboard.json")
+    assert all("agent_model_self_reported" not in row for row in board)
+
+
 def test_site_and_svg_are_deterministic(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     run_build(FIXTURE, first)
