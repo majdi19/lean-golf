@@ -1,5 +1,8 @@
 # Changelog
 
+## Open theorem re-audit
+
+- **Fixed** `compfiles-imo1966_p4`. Exclude only dyadic multiples through exponent n as in the official problem. The original Compfiles packet excluded dyadic multiples at every denominator. [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L1379) · [Contest evidence](https://www.imo-official.org/problems/1966/eng.pdf)
 ## False statements reported by contributors
 
 - **Fixed** `minif2f-aime_1984_p5`. Require a > 0 and b > 0. Lean's Real.log (-x) = Real.log x, so a = -64, b = 8 satisfies both hypotheses with a * b = -512, and the old statement was false. Reported with a Lean disproof by @majdi19 in #51. [Evidence](https://github.com/rpinho/lean-golf/issues/51) · [Pinned replacement](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L43)
