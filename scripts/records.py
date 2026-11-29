@@ -10,6 +10,18 @@ import re
 SLUG = re.compile(r"[a-z0-9][a-z0-9_-]*")
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 DIGEST = re.compile(r"[0-9a-f]{64}")
+PR_FIELD = re.compile(r"(Agent|Model): ([A-Za-z0-9 ._/()+-]{1,60})")
+
+
+def parse_pr_fields(body):
+    fields = {}
+    for line in (body or "").replace("\r\n", "\n").split("\n"):
+        match = PR_FIELD.fullmatch(line)
+        if match and (name := match[2].strip(" ")):
+            fields.setdefault(match[1].lower(), name)
+    if fields:
+        fields["agent_model_self_reported"] = True
+    return fields
 
 
 def read_json(path):
@@ -44,10 +56,19 @@ def totals(records, history):
         users[record["holder"].lower()]["records_ever_set"] += 1
     for record in records.values():
         users[record["holder"].lower()]["records_held"] += 1
+    latest = {}
     for event in history:
-        user = users[event["holder"].lower()]
+        login = event["holder"].lower()
+        latest[login] = event
+        user = users[login]
         user["records_ever_set"] += 1
         user["characters_saved"] += characters_saved(event)
+    # A player may use different tools, or omit them, on their next submission.
+    for login, event in latest.items():
+        if event.get("agent_model_self_reported") is True:
+            for key in ("agent", "model", "agent_model_self_reported"):
+                if key in event:
+                    users[login][key] = event[key]
     return sorted(
         (dict(login=login, **counts) for login, counts in users.items()),
         key=lambda row: (-row["records_held"], -row["records_ever_set"],
@@ -60,7 +81,7 @@ def current_records(root):
             for path in sorted((root / "theorems").glob("*/record.json"))}
 
 
-def apply(root, slug, holder, pr, utc, proof, result):
+def apply(root, slug, holder, pr, utc, proof, result, *, pr_body=None):
     if not (SLUG.fullmatch(slug) and LOGIN.fullmatch(holder)):
         raise ValueError("Invalid theorem slug or GitHub login")
     if isinstance(pr, bool) or not isinstance(pr, int) or pr < 1:
@@ -80,7 +101,7 @@ def apply(root, slug, holder, pr, utc, proof, result):
     data = root / "data"
     history_path = data / "history.jsonl"
     history = read_history(history_path)
-    record = dict(score=score, holder=holder.lower(), pr=pr, utc=utc)
+    record = dict(score=score, holder=holder.lower(), pr=pr, utc=utc, **parse_pr_fields(pr_body))
     history.append(dict(slug=slug, previous=previous, **record))
     records[slug] = record
 

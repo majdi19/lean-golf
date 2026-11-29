@@ -139,6 +139,39 @@ def test_fork_run_and_single_immutable_blob():
     assert requests == [(REPO, f"git/blobs/{oid(PROOF)}")]
 
 
+@pytest.mark.parametrize("body, fields", [
+    ("Notes\r\nModel: " + "m" * 60 + "\r\nAgent: Tool v1.0-rc_2/x(+)", {
+        "agent": "Tool v1.0-rc_2/x(+)", "model": "m" * 60,
+    }),
+    ("Agent: " + "a" * 61 + "\nModel: Model B", {"model": "Model B"}),
+    ("Agent: Tool A\nModel: <invalid>", {"agent": "Tool A"}),
+    ("Agent: naïve\nModel: Two\tWords", {}),
+    ("Agent: bad\x0bModel: stray\nModel: bad\x00", {}),
+    ("> Agent: quoted\nModel:   ", {}),
+    ("Agent: First\nAgent: Second", {"agent": "First"}),
+    ("No labels", {}),
+    (None, {}),
+])
+def test_published_self_report_comes_from_pr_body(body, fields):
+    api = FakeGitHub()
+    trusted = receipt(api)
+    api.pr["body"] = body
+    assert publish_record(api, "main", trusted)
+
+    def committed(path):
+        return json.loads(api.blobs[api.tree[path]["sha"]])
+
+    record = committed(f"theorems/{SLUG}/record.json")
+    history = committed("data/history.jsonl")
+    player = next(row for row in committed("data/leaderboard.json") if row["login"] == "player")
+    metadata = dict(fields, agent_model_self_reported=True) if fields else {}
+    assert record == dict(score=RESULT["score"], holder="player", pr=11, utc=TIMESTAMP, **metadata)
+    assert history == dict(slug=SLUG, previous=json.loads(
+        (FIXTURE / "theorems" / SLUG / "record.json").read_bytes()), **record)
+    assert player == dict(login="player", records_held=1, records_ever_set=1, characters_saved=7,
+                          **metadata)
+
+
 GIT_CONTROLS = sorted((Path(__file__).parent / "controls" / "git").glob("*.json"))
 
 

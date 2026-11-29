@@ -389,7 +389,7 @@ def latest_record(api, tree, item, receipt):
     return json.loads(record) if record is not None else None
 
 
-def record_paths(api, tree, root, item, receipt, utc):
+def record_paths(api, tree, root, item, receipt, pull):
     paths = [name for name in tree if len(name.split("/")) == 3
              and name.split("/")[0] == "theorems" and name.endswith("/record.json")
              and SLUG.fullmatch(name.split("/")[1])]
@@ -403,7 +403,8 @@ def record_paths(api, tree, root, item, receipt, utc):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
-    return apply(root, item.slug, item.login, item.number, utc, item.content, receipt["result"])
+    return apply(root, item.slug, item.login, item.number, pull["merged_at"], item.content,
+                 receipt["result"], pr_body=pull.get("body"))
 
 
 def publish_record(api, branch, receipt):
@@ -463,7 +464,7 @@ def publish_record(api, branch, receipt):
             raise Rejected("The submitted file changed after the verified merge.")
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
-            paths = record_paths(api, tree, root, item, receipt, pull["merged_at"])
+            paths = record_paths(api, tree, root, item, receipt, pull)
             if paths and api.commit_records(branch, base, root, paths, number):
                 return True
     raise RuntimeError("The default branch changed repeatedly. Rerun the trusted publishing job.")
