@@ -27,7 +27,7 @@ jobs:
           # 11-27: hosted runners now have ~110 GB free; deleting preinstalled SDKs took 5-6 minutes of the budget.
           docker system prune -af >/dev/null 2>&1 || true
           df -h / | tail -1
-      - name: Verify the exact submitted blob against the default branch
+      - name: Verify the exact submitted blob and replay it with leanchecker and nanoda
         id: verify
         env:
           GOLF_READ_TOKEN: ${{ github.token }}
