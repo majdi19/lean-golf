@@ -208,7 +208,9 @@ def statement_hash(fingerprint, policy):
     return digest
 
 
-def replay_record(name, scratch, deadline, env):
+def replay_record(name, scratch, env):
+    # Record replay starts after all original checks have met their own deadline.
+    deadline = time.monotonic() + MAX_ELAPSED_SECONDS
     # Both processes read the very same GolfSubmission.olean that --verify inspected.
     env = env | {"LEAN_PATH": os.pathsep.join([str(scratch), env["LEAN_PATH"]]),
                  "LEAN_ABORT_ON_PANIC": "1"}
@@ -266,7 +268,7 @@ def check(executable, packet, source, verdict):
         if certificate["reason"]:
             raise Rejected(certificate["reason"])
         if env.get("LEAN_GOLF_RECORD_REPLAY") == "1":
-            replay_record(policy["name"], scratch, deadline, env)
+            replay_record(policy["name"], scratch, env)
         verdict.update(valid=True, score=SCORER(clean[offset:].decode("utf-8")))
 
 

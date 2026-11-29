@@ -229,7 +229,9 @@ def run_checker(root, item, statement_hash):
     if cached.returncode:
         # A cold pull of the Mathlib image takes about 90 s; it has its own budget, outside the checker's.
         subprocess.run(["docker", "pull", "-q", image], check=True, timeout=240)
-    deadline = monotonic() + 145
+    # Original verification and record replay each have a 120 s deadline.
+    container_timeout = 260
+    deadline = monotonic() + container_timeout + 5
     name = f"lean-golf-{uuid4().hex}"
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)
@@ -249,7 +251,7 @@ def run_checker(root, item, statement_hash):
             "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,uid=10001,gid=10001,mode=0700",
             "--mount", f"type=bind,src={source},dst=/source,readonly",
             "--mount", f"type=bind,src={proof},dst=/Submission.lean,readonly",
-            image, "timeout", "--kill-after=3s", "140s",
+            image, "timeout", "--kill-after=3s", f"{container_timeout}s",
             "sh", "/source/scripts/in-container.sh", item.slug,
         ]
         with tempfile.TemporaryFile() as output:
