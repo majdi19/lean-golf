@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "b2a6c9e677faa217227b02ccbb2ec6be6b467fea99f15c4efc1728da09cc3c71",
+  "evidence": "https://www.imo-official.org/problems/1990/eng.pdf",
+  "reason": "Show that 3 satisfies the divisibility condition as well as that it is the only solution.",
+  "replacement_statement_hash": "39f5ed30bad1a37ddcb74da7e0dd04284328d509c73b30400e2a053b714c6303",
+  "slug": "minif2f-imo_1990_p3",
+  "upstream": "https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1990P3.lean#L408"
+}
