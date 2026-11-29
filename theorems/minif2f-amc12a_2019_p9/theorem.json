@@ -1,16 +1,16 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Google DeepMind miniF2F fork contributors.",
   "difficulty": "amc12a",
   "forbidden": [],
   "imports": [
     "Mathlib"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "name": "LeanGolf.minif2f.amc12a_2019_p9",
   "slug": "minif2f-amc12a_2019_p9",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Valid/amc12a_2019_p9.lean",
-  "statement_hash": "ee9f6e1950b8a7802f0057cca8972b6055bd530d33d2ccf4869b958d3177b793",
+  "source_url": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L86",
+  "statement_hash": "41efbdffb9b97338ae2d05fa5bde72be49db321b2b58147da3708fb23cc8ff6b",
   "title": "amc12a_2019_p9"
 }

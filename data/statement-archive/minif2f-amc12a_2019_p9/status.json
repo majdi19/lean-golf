@@ -1,0 +1,10 @@
+{
+  "action": "fix",
+  "archived_record": false,
+  "archived_statement_hash": "ee9f6e1950b8a7802f0057cca8972b6055bd530d33d2ccf4869b958d3177b793",
+  "evidence": "https://artofproblemsolving.com/wiki/index.php/2019_AMC_12A_Problems/Problem_9",
+  "reason": "Start the recurrence at the third term. The old universal forward recurrence also applied at index zero and constrained an extra term absent from the contest sequence.",
+  "replacement_statement_hash": "41efbdffb9b97338ae2d05fa5bde72be49db321b2b58147da3708fb23cc8ff6b",
+  "slug": "minif2f-amc12a_2019_p9",
+  "upstream": "https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L86"
+}
