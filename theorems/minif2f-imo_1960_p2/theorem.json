@@ -1,16 +1,16 @@
 {
   "added_utc": "2026-11-27T00:00:00Z",
-  "credit": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+  "credit": "Copyright (c) 2024 Yury Kudryashov. All rights reserved. Authors: Yury Kudryashov",
   "difficulty": "imo",
   "forbidden": [],
   "imports": [
     "Mathlib"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "name": "LeanGolf.minif2f.imo_1960_p2",
   "slug": "minif2f-imo_1960_p2",
   "source": "miniF2F",
-  "source_url": "https://github.com/yangky11/miniF2F-lean4/blob/5746b7d6c47855ce1294bed87329618ff7f1bc31/MiniF2F/Test/imo_1960_p2.lean",
-  "statement_hash": "e8e5cf31d81c0fafc6695494e8d5e157fccd335834395fb79a70424efd6a11d5",
+  "source_url": "https://github.com/dwrensha/compfiles/blob/a2b17da334d7dd125cc63d5fe557ab4c9dcc786a/Compfiles/Imo1960P2.lean#L49",
+  "statement_hash": "13c9dacc961f2e7de2e224e23d8358f21eede478f4cc97a4861fcf089918a54f",
   "title": "imo_1960_p2"
 }

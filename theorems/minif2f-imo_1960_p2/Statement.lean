@@ -1,11 +1,19 @@
 import Mathlib
 
-open BigOperators Real Nat Topology Rat
+noncomputable section
 
-theorem LeanGolf.minif2f.imo_1960_p2
-  (x : ℝ)
-  (h₀ : 0 ≤ 1 + 2 * x)
-  (h₁ : (1 - Real.sqrt (1 + 2 * x))^2 ≠ 0)
-  (h₂ : (4 * x^2) / (1 - Real.sqrt (1 + 2*x))^2 < 2*x + 9)
-  (h₃ : x ≠ 0) :
-  -(1 / 2) ≤ x ∧ x < 45 / 8 := by sorry
+open Real Set
+
+namespace Imo1960Q2
+
+structure IsGood (x : ℝ) : Prop where
+  /-- The number satisfies the inequality. -/
+  ineq : 4 * x ^ 2 / (1 - sqrt (2 * x + 1)) ^ 2 < 2 * x + 9
+  /-- The number belongs to the domain of \(\sqrt {2x + 1}\). -/
+  sqrt_dom : 0 ≤ 2 * x + 1
+  /-- The number belongs to the domain of the denominator. -/
+  denom_dom : (1 - sqrt (2 * x + 1)) ^ 2 ≠ 0
+
+noncomputable abbrev SolutionSet : Set ℝ := Ico (-1/2) (45/8) \ {0}
+
+theorem _root_.LeanGolf.minif2f.imo_1960_p2 {x} : IsGood x ↔ x ∈ SolutionSet := by sorry
