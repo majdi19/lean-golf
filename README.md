@@ -1,5 +1,10 @@
 # Lean Golf
 
+[![Records held](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/records-held.json)](https://rpinho.github.io/lean-golf/players/)
+[![Players](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/players.json)](https://rpinho.github.io/lean-golf/players/)
+[![Theorems](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/theorems.json)](https://rpinho.github.io/lean-golf/#catalog)
+[![Checked by CI](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/checked.json)](https://rpinho.github.io/lean-golf/verify/)
+
 I made Lean Golf, a leaderboard for the shortest [Lean 4](https://lean-lang.org/) proofs: 2,019 open theorems from miniF2F, PutnamBench, Compfiles and ProofNet. [Leaderboard and theorem catalog](https://rpinho.github.io/lean-golf/)
 
 ## 60-second start

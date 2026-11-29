@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
 import os
+import json
 from html import escape
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from records import characters_saved, current_records, read_history, read_json, totals
 
 
+from cards import leaderboard_card, player_card, theorem_card
 from standings import (SEED, archive_times, credit_text, day_board, first_records,
                        initial_records, instant, lead_change, medal_ranks)
 from players import RANK_RULE, medal_shelf, standings_page
@@ -28,13 +30,23 @@ ATTRIBUTION_HEADER = "Agent · model (self-reported)"
 RECORD_HEADERS = ("Theorem", "Characters", "Holder", ATTRIBUTION_HEADER, "Date")
 
 
-def html_page(title, prefix, body):
+def html_page(title, prefix, body, description, image):
+    description = escape(description or f"{title}. Browse Lean Golf's shortest verified Lean 4 proofs.")
+    image_url = escape(SITE + image)
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
+<meta name="description" content="{description}">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="{image_url}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="{675 if image == 'card.png' else 630}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{image_url}">
 <link rel="stylesheet" href="{prefix}style.css">
 <script defer src="{prefix}interactions.js"></script>
 </head>
@@ -84,9 +96,9 @@ def record_rows(records, titles, prefix):
             for slug, record in records.items()]
 
 
-def write_page(path, title, prefix, body):
+def write_page(path, title, prefix, body, *, description=None, image="card.png"):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(html_page(title, prefix, body), encoding="utf-8")
+    path.write_text(html_page(title, prefix, body, description, image), encoding="utf-8")
 
 
 def theorem_source(folder):
@@ -295,6 +307,14 @@ def build(root, out, as_of=None):
     shutil.copyfile(STYLESHEET, out / "style.css")
     shutil.copyfile(STYLESHEET.with_name("interactions.js"), out / "interactions.js")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    leaderboard_card(out / "card.png", players, as_of)
+    badges = out / "badges"
+    badges.mkdir(exist_ok=True)
+    for name, label, value in [("records-held", "records held", sum(r["records_held"] for r in players)),
+                               ("players", "players", len(players)), ("theorems", "theorems", len(packets)),
+                               ("checked", "proofs", "checked by CI")]:
+        badge = dict(schemaVersion=1, label=label, message=str(value), color="287367")
+        (badges / f"{name}.json").write_text(json.dumps(badge) + "\n", encoding="utf-8")
     seed_rows = []
     for slug, meta in seeds:
         if slug in records:
@@ -334,7 +354,7 @@ def build(root, out, as_of=None):
 <a href="players/">Full standings →</a></div><p>{RANK_RULE}</p>{summary}</section>
 {seed_section}
 {group_section}
-""")
+""", description=f"Shortest Lean 4 proofs on {len(packets):,} theorems. {len(records)} current records.")
 
     for slug, meta in packets.items():
         title = titles[slug]
@@ -360,15 +380,18 @@ def build(root, out, as_of=None):
 <section><h2>Statement</h2>{code(imports + statement)}{details}</section>
 {prompt}
 {share(f"{title} is open on Lean Golf.", path)}
-""")
+""", description=f"{title} is open. The first valid Lean proof sets the record.")
             continue
         record = records[slug]
         proof, full_record = record_source(folder, statement)
         origin = first[slug]
         first_line = f'First proved by {user_link(origin["holder"], "../../")} on {date(origin["utc"])}.'
+        image = "card.png"
         if record["holder"].lower() == SEED:
             post = f'{title}: the seed benchmark is {record["score"]} characters on Lean Golf.'
         else:
+            theorem_card(target / "card.png", title, record)
+            image = path + "card.png"
             post = f'{title}: shortest proof is now {record["score"]} characters, by @{record["holder"]}, on Lean Golf. Checked by CI.'
         events = events_by_slug[slug]
         event_rows = reversed([events[0]["previous"], *events] if events else [record])
@@ -389,7 +412,7 @@ def build(root, out, as_of=None):
 <section><h2>Record history</h2>{changes}</section>
 {prompt}
 {share(post, path)}
-""")
+""", description=post, image=image)
         (target / "record.svg").write_text(svg_card(title, statement, proof, record), encoding="utf-8")
 
     for user in users:
@@ -415,15 +438,19 @@ def build(root, out, as_of=None):
         rank_line = (f'<p class="rank-line">Rank <b>#{rank}</b> of {len(players)} players</p>'
                      if rank else '<p class="rank-line">House seed benchmarks</p>')
         shelf = (f'<section><h2>Medals</h2>{medal_shelf(medals[login])}</section>' if rank else "")
-        write_page(out / "users" / login / "index.html", f"@{login} · Lean Golf", "../../", f"""
+        profile_dir = out / "users" / login
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        player_card(profile_dir / "card.png", user, rank)
+        profile_post = f"@{login} holds {user['records_held']} records on Lean Golf."
+        write_page(profile_dir / "index.html", f"@{login} · Lean Golf", "../../", f"""
 <h1>@{escape(login)}</h1>
 {rank_line}
 <p class="record">{user["records_held"]} held · {user["records_ever_set"]} ever set · {user["characters_saved"]} characters saved</p>
 {shelf}
 <section><h2>Current records</h2>{current}</section>
 <section><h2>Records set</h2>{changes}</section>
-{share(f"@{login} holds {user['records_held']} records on Lean Golf.", f"users/{login}/")}
-""")
+{share(profile_post, f"users/{login}/")}
+""", description=profile_post, image=f"users/{login}/card.png")
 
 
 def main():

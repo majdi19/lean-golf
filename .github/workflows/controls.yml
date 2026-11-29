@@ -23,6 +23,6 @@ jobs:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
-      - run: python -m pip install pytest==8.3.5
+      - run: python -m pip install pytest==8.3.5 -r site/requirements.txt
       - run: lake build golfcheck
       - run: python -m pytest -q tests tests/check_workflows.py

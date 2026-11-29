@@ -88,7 +88,7 @@ def test_archived_record_is_marked_in_history(tmp_path):
 
 def run_build(root, out):
     subprocess.run([sys.executable, ROOT / "site" / "build.py", "--root", root,
-                    "--out", out], check=True)
+                    "--out", out, "--as-of", TIMESTAMP], check=True)
 
 
 def test_leaderboard_shows_each_records_own_attribution(tmp_path):
