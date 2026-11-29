@@ -15,6 +15,7 @@ definition, the packet includes that data as trusted statement context.
   The formal statements were extracted and reformatted. Where the source gives
   a factored answer as a Lean comment, Lean Golf uses it in the statement
   context. [Pinned source](https://github.com/trishullab/PutnamBench/tree/a635813f5edf297d928f9bd5ef8324a26bdde09c/lean4) · [License](LICENSES/PutnamBench-Apache-2.0.txt)
+  These packets are closed to submissions and kept in `data/closed/`, at the authors' request.
 - **Compfiles** is the Apache-2.0-licensed catalog by the Compfiles contributors
   at `a2b17da334d7`. The formal statements were extracted and reformatted.
   Per-file author and copyright notices are retained in the packet metadata

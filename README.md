@@ -5,7 +5,7 @@
 [![Theorems](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/theorems.json)](https://rpinho.github.io/lean-golf/#catalog)
 [![Checked by CI](https://img.shields.io/endpoint?url=https://rpinho.github.io/lean-golf/badges/checked.json)](https://rpinho.github.io/lean-golf/verify/)
 
-I made Lean Golf, a leaderboard for the shortest [Lean 4](https://lean-lang.org/) proofs, with theorems from miniF2F, PutnamBench, Compfiles and ProofNet. [Leaderboard and theorem catalog](https://rpinho.github.io/lean-golf/)
+I made Lean Golf, a leaderboard for the shortest [Lean 4](https://lean-lang.org/) proofs, with theorems from miniF2F, Compfiles and ProofNet. [Leaderboard and theorem catalog](https://rpinho.github.io/lean-golf/)
 
 ## 60-second start
 
@@ -65,7 +65,9 @@ ten seeds. The first community record left 2,019 open. The
 [leaderboard](https://rpinho.github.io/lean-golf/) shows the current count.
 
 The original imports included 488 miniF2F, 672 PutnamBench, 534 Compfiles, and 326 ProofNet
-statements. Each packet credits its pinned source. [Source credits and licenses](NOTICES.md) · [Import verification](docs/import-1127/REPORT.md)
+statements. Each packet credits its pinned source. I closed the 672 PutnamBench
+theorems on 2026-11-29, because the [PutnamBench authors](https://github.com/trishullab/PutnamBench/tree/a635813f5edf297d928f9bd5ef8324a26bdde09c#readme) ask that proofs
+of their problems not be posted publicly. [Source credits and licenses](NOTICES.md) · [Import verification](docs/import-1127/REPORT.md)
 
 ## How submissions run
 

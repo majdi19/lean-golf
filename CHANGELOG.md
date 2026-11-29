@@ -1,5 +1,9 @@
 # Changelog
 
+## PutnamBench closed (2026-11-29)
+
+- **Closed** all 672 `putnambench-*` packets to new submissions and moved them to `data/closed/`. The [PutnamBench README](https://github.com/trishullab/PutnamBench/tree/a635813f5edf297d928f9bd5ef8324a26bdde09c#readme) says "**Do not** include proofs as confirmation in any public setting" and asks that formal proofs of its problems be discussed with the authors first. The four PutnamBench records and their proofs (PRs #32-#35) were removed from the default branch; their scores stay in the history as archived records.
+
 ## Open theorem re-audit
 
 - **Fixed** `minif2f-mathd_algebra_422`. Verify that 47/24 satisfies the inverse-function equation, as requested by “find a value”. The former direction only restricted a presumed solution. [Pinned replacement](https://github.com/justincasher/miniF2F/blob/6f7fc796f134cfb3d698750c1bd03cc1bbe8546d/valid.jsonl#L219) · [Contest evidence](https://github.com/google-deepmind/miniF2F/blob/f0a20e14c1eeccd859d51bb4c2b3ee487889c303/MiniF2F/Valid.lean#L266)

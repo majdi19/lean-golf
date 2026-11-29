@@ -57,6 +57,11 @@ SOURCES = (
            "MIT", "LICENSE", "Copyright (c) 2024 Rahul Vishwakarma. Original dataset: ProofNet."),
 )
 
+# 11-29: PutnamBench's README asks that proofs not be posted publicly and that formal proofs be
+# discussed with the authors first, so its packets are closed (data/closed/). Name it with
+# --source to import it again once the authors agree.
+CLOSED = {"putnambench"}
+
 IDENT = r"[^\W\d][\w'₀-₉ᵢⱼ]*"
 NAME = re.compile(rf"{IDENT}(?:\.{IDENT})*")
 WORDS = re.compile(IDENT)
@@ -613,6 +618,8 @@ def run_import(args, executable=None):
     report = {}
     for source in SOURCES:
         if args.source and source.key not in args.source:
+            continue
+        if not args.source and source.key in CLOSED:
             continue
         clone = args.sources / source.clone
         revision = subprocess.check_output(["git", "-C", clone, "rev-parse", "HEAD"],

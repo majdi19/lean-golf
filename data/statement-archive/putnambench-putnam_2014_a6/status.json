@@ -1,0 +1,9 @@
+{
+  "action": "close",
+  "archived_record": true,
+  "archived_statement_hash": "3877dd0aef363b406373280d88b0d912aca1be08a3c3e3e481aea5f5186b00b7",
+  "evidence": "https://github.com/trishullab/PutnamBench/tree/a635813f5edf297d928f9bd5ef8324a26bdde09c#readme",
+  "reason": "PutnamBench asks that proofs of its problems not be posted publicly. The record's proof was removed.",
+  "replacement_statement_hash": null,
+  "slug": "putnambench-putnam_2014_a6"
+}
