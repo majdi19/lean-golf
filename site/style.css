@@ -110,3 +110,26 @@ section[aria-labelledby="players"] th:last-child { position: absolute; clip-path
 .prompt-box code { flex: 1 1 22rem; }
 .action { background: var(--panel); font-size: .9rem; font-weight: 600; }
 .share { max-width: 52rem; }
+.jump { font-size: .94rem; }
+.theorem-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr); gap: 2.3rem; }
+.theorem-layout aside { min-width: 0; }
+.theorem-layout aside h2 { font-size: 1.15rem; }
+.theorem-layout aside .section-title { align-items: baseline; }
+.theorem-layout aside .share { margin-top: 1rem; }
+.theorem-layout aside .prompt-box { display: block; }
+.theorem-layout aside .prompt-box code { display: block; margin-bottom: .8rem; }
+.share p { font-size: .95rem; }
+@media (max-width: 800px) {
+  .theorem-layout { display: block; }
+}
+@media (max-width: 640px) {
+  .masthead nav { width: 100%; column-gap: .8rem; }
+  .masthead nav a { font-size: .85rem; }
+  .mobile-rows thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .mobile-rows, .mobile-rows tbody { display: block; }
+  .mobile-rows tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .85rem; padding: .75rem; border-bottom: 1px solid var(--rule); }
+  .mobile-rows td { min-width: 0; overflow-wrap: anywhere; border: 0; padding: 0; }
+  .mobile-rows td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .75rem; }
+  .mobile-rows [data-label="Theorem"] { order: -1; grid-column: 1 / -1; }
+  .mobile-rows [data-label="Theorem"]::before, .mobile-rows td:empty { display: none; }
+}

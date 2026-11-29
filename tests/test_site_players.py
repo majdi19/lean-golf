@@ -53,3 +53,19 @@ def test_archive_first_solver_pioneer_and_competition_ties():
     assert "bronze" in medal_shelf([("Pioneer", 4, "Fourth player")])
     assert lead_change({}, [a, b], {"x": a}, {"x": instant("2026-11-28T16:00:00Z")},
                        instant(b["utc"]))[1] == "beth"
+
+
+def test_brief_lead_changes_inside_window_and_obsolete_attribution():
+    early = event("a", "x", 27, 1)
+    chase = event("b", "y", 28, 2)
+    take = event("b", "z", 29, 3, agent="Old tool", agent_model_self_reported=True)
+    regain = event("a", "z", 29, 4, 5, take)
+    regain["utc"] = "2026-11-29T13:00:00Z"
+    last = event("b", "other", 29, 5)
+    last["utc"] = "2026-11-29T14:00:00Z"
+    activity = [early, chase, take, regain]
+    assert lead_change({}, activity, {}, {}, instant(regain["utc"])) == ("b", "a", instant(regain["utc"]))
+    daily = day_board({"z": regain, "other": last}, activity + [last], instant(last["utc"]))
+    row = next(r for r in daily if r["login"] == "b")
+    assert (row["records_held"], row["records_ever_set"]) == (1, 2)
+    assert "agent" not in row and "agent_model_self_reported" not in row

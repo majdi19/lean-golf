@@ -62,12 +62,18 @@ def html_page(title, prefix, body, description, image):
 """
 
 
-def table(headers, rows):
+def table(headers, rows, *, mobile_rows=False):
     head = "".join(f'<th scope="col">{escape(label)}</th>' for label in headers)
-    body = "".join("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>"
-                   for row in rows)
-    return (f'<div class="table-scroll"><table><thead><tr>{head}</tr></thead>'
-            f"<tbody>{body}</tbody></table></div>")
+    body = []
+    for row in rows:
+        cells = []
+        for label, value in zip(headers, row):
+            tip = f' title="{ATTRIBUTION_HEADER}"' if label == ATTRIBUTION_HEADER else ""
+            cells.append(f'<td data-label="{escape(label)}"{tip}>{value}</td>')
+        body.append("<tr>" + "".join(cells) + "</tr>")
+    layout = ' class="mobile-rows"' if mobile_rows else ""
+    return (f'<div class="table-scroll"><table{layout}><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>')
 
 
 def user_link(login, prefix):
@@ -241,7 +247,8 @@ def build(root, out, as_of=None):
     records = current_records(root)
     example = next(((slug, r) for slug, r in records.items() if str(r["pr"]) in evidence), None)
     run_link = ("Example record: " + evidence_links(*example, evidence) + "." if example else "")
-    write_page(out / "verify/index.html", "Check it yourself · Lean Golf", "../", verify_page(run_link))
+    write_page(out / "verify/index.html", "Check it yourself · Lean Golf", "../", verify_page(run_link),
+               description="Re-check any Lean Golf proof locally with the pinned toolchain.")
     history = read_history(root / "data" / "history.jsonl")
     theorems = root / "theorems"
     packets = {path.parent.name: read_json(path)
@@ -283,7 +290,8 @@ def build(root, out, as_of=None):
     for path, rows, daily, prefix in [("players", players, False, "../"),
                                       ("players/day", day, True, "../../")]:
         write_page(out / path / "index.html", "Players · Lean Golf", prefix,
-                   standings_page(rows, as_of, daily, prefix))
+                   standings_page(rows, as_of, daily, prefix),
+                   description=f"Lean Golf player standings · {'last 24 hours' if daily else 'all time'}. Ranked by records held.")
     recent = []
     for event in sorted(history, key=lambda e: instant(e["utc"]), reverse=True):
         slug = event["slug"]
@@ -299,10 +307,11 @@ def build(root, out, as_of=None):
         delta = f'{characters_saved(event)} saved' if previous else "First proof"
         recent.append((f'<time datetime="{escape(event["utc"])}">{stamp}</time>', item,
                        user_link(event["holder"], "../"), str(event["score"]), delta))
-    feed = table(("Time (UTC)", "Theorem", "Player", "Characters", "Change"), recent)
+    feed = table(("Time (UTC)", "Theorem", "Player", "Characters", "Change"), recent, mobile_rows=True)
     write_page(out / "recent/index.html", "Recent changes · Lean Golf", "../",
                '<h1>Recent changes</h1><p class="intro">Accepted records, newest first.</p>'
-               + (feed if recent else "<p>No recorded changes yet.</p>"))
+               + (feed if recent else "<p>No recorded changes yet.</p>"),
+               description="New Lean Golf records, in order of acceptance, with proof lengths and savings.")
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(STYLESHEET, out / "style.css")
     shutil.copyfile(STYLESHEET.with_name("interactions.js"), out / "interactions.js")
@@ -339,6 +348,9 @@ def build(root, out, as_of=None):
                    for row in players]
     summary = table(("Player", "Held", "Ever set", "Characters saved", ATTRIBUTION_HEADER),
                     player_rows) if players else "<p>No players yet.</p>"
+    seed_count = sum(r["holder"].lower() == SEED for r in records.values())
+    seed_note = (f' <small>Includes {seed_count} house seed benchmark{"s" if seed_count != 1 else ""}.</small>'
+                 if seed_count else "")
     leader_note = ""
     if change:
         former, leader, when = change
@@ -348,7 +360,8 @@ def build(root, out, as_of=None):
     write_page(out / "index.html", "Lean Golf", "", f"""
 <h1>The leaderboard</h1>
 <p class="intro">Shortest Lean 4 proofs. The first valid proof sets a record. A shorter proof takes it.</p>
-<p class="record totals"><strong>{len(packets) - len(records)}</strong> open · <strong>{len(records)}</strong> records set</p>
+<p class="jump"><a href="#{'catalog' if groups else 'records'}">Browse theorems ↓</a> · <a href="recent/">Recent records →</a></p>
+<p class="record totals"><strong>{len(packets) - len(records)}</strong> open · <strong>{len(records)}</strong> records set{seed_note}</p>
 {leader_note}
 <section aria-labelledby="players"><div class="section-title"><h2 id="players">Players</h2>
 <a href="players/">Full standings →</a></div><p>{RANK_RULE}</p>{summary}</section>
@@ -377,9 +390,9 @@ def build(root, out, as_of=None):
 {archive_note}
 {credit}
 <p>{verify}</p>
-<section><h2>Statement</h2>{code(imports + statement)}{details}</section>
-{prompt}
-{share(f"{title} is open on Lean Golf.", path)}
+<div class="theorem-layout"><div><section><h2>Statement</h2>{code(imports + statement)}{details}</section>
+</div><aside>{prompt}
+{share(f"{title} is open on Lean Golf.", path)}</aside></div>
 """, description=f"{title} is open. The first valid Lean proof sets the record.")
             continue
         record = records[slug]
@@ -393,6 +406,7 @@ def build(root, out, as_of=None):
             theorem_card(target / "card.png", title, record)
             image = path + "card.png"
             post = f'{title}: shortest proof is now {record["score"]} characters, by @{record["holder"]}, on Lean Golf. Checked by CI.'
+        png_link = (' · <a href="card.png">Share image (PNG)</a>' if image != "card.png" else "")
         events = events_by_slug[slug]
         event_rows = reversed([events[0]["previous"], *events] if events else [record])
         changes = table(("Holder", "Characters", ATTRIBUTION_HEADER, "Date"), [
@@ -407,11 +421,11 @@ def build(root, out, as_of=None):
 <p>{first_line}</p><p>{evidence_links(slug, record, evidence)} · {verify}</p>
 {archive_note}
 {credit}
-<section><h2>Statement</h2>{code(imports + statement)}{details}</section>
-<section><h2>Record proof</h2>{code(full_record)}<p><a href="record.svg">Record card (SVG)</a></p></section>
+<div class="theorem-layout"><div><section><h2>Statement</h2>{code(imports + statement)}{details}</section>
+<section><h2>Record proof</h2>{code(full_record)}<p><a href="record.svg">Record card (SVG)</a>{png_link}</p></section>
+</div><aside>{prompt}
+{share(post, path)}</aside></div>
 <section><h2>Record history</h2>{changes}</section>
-{prompt}
-{share(post, path)}
 """, description=post, image=image)
         (target / "record.svg").write_text(svg_card(title, statement, proof, record), encoding="utf-8")
 
@@ -430,7 +444,7 @@ def build(root, out, as_of=None):
             else:
                 continue
             rows.append((theorem, str(event["score"]), str(characters_saved(event)), date(event["utc"])))
-        current = (table(RECORD_HEADERS, record_rows(held, titles, "../../"))
+        current = (table(RECORD_HEADERS, record_rows(held, titles, "../../"), mobile_rows=True)
                    if held else "<p>No current records.</p>")
         changes = (table(("Theorem", "Characters", "Saved", "Date"), rows)
                    if rows else "<p>No recorded records.</p>")
@@ -440,17 +454,24 @@ def build(root, out, as_of=None):
         shelf = (f'<section><h2>Medals</h2>{medal_shelf(medals[login])}</section>' if rank else "")
         profile_dir = out / "users" / login
         profile_dir.mkdir(parents=True, exist_ok=True)
-        player_card(profile_dir / "card.png", user, rank)
+        image = "card.png"
+        profile_credit = ""
+        if rank:
+            player_card(profile_dir / "card.png", user, rank)
+            image = f"users/{login}/card.png"
+            profile_credit = (f'<p>Agent · model (self-reported): {attribution(user) or "Not reported"}'
+                              ' · <a href="card.png">Share image (PNG)</a></p>')
         profile_post = f"@{login} holds {user['records_held']} records on Lean Golf."
         write_page(profile_dir / "index.html", f"@{login} · Lean Golf", "../../", f"""
 <h1>@{escape(login)}</h1>
 {rank_line}
+{profile_credit}
 <p class="record">{user["records_held"]} held · {user["records_ever_set"]} ever set · {user["characters_saved"]} characters saved</p>
 {shelf}
+{share(profile_post, f"users/{login}/")}
 <section><h2>Current records</h2>{current}</section>
 <section><h2>Records set</h2>{changes}</section>
-{share(profile_post, f"users/{login}/")}
-""", description=profile_post, image=f"users/{login}/card.png")
+""", description=profile_post, image=image)
 
 
 def main():

@@ -71,15 +71,16 @@ def leaderboard_card(path, players, as_of):
     card = Card(675, "All-time standings")
     card.label(60, 131, "Player leaderboard", 58, bold=True)
     card.draw.rectangle((60, 219, 1140, 261), fill=PANEL)
-    for x, name in [(76, "Rank"), (165, "Player / self-reported tools"), (820, "Held"), (983, "Saved")]:
+    for x, name in [(76, "Rank"), (165, "Player / agent · model (self-reported)"),
+                    (790, "Records held"), (963, "Characters saved")]:
         card.label(x, 229, name, 21, MUTED)
     for i, row in enumerate(players[:5]):
         y = 275 + 62 * i
         card.label(76, y + 4, i + 1, 28, MINT)
         card.label(165, y, "@" + row["login"], 26, bold=True, width=620)
         card.label(165, y + 29, credit_text(row) or "Not reported", 19, MUTED, width=620)
-        card.label(820, y + 4, row["records_held"], 28, bold=True)
-        card.label(983, y + 4, row["characters_saved"], 28)
+        card.label(790, y + 4, row["records_held"], 28, bold=True)
+        card.label(963, y + 4, row["characters_saved"], 28)
         card.draw.line((60, y + 54, 1140, y + 54), fill=RULE)
     if not players:
         card.label(76, 290, "No player records yet.", 28, MUTED)
