@@ -1,8 +1,14 @@
-import Mathlib
+import Mathlib.Tactic
 
-open BigOperators Real Nat Topology Rat
+noncomputable section
 
-theorem LeanGolf.minif2f.imo_1977_p5 (a b q r : ℕ) (h₀ : r < a + b) (h₁ : a ^ 2 + b ^ 2 = (a + b) * q + r)
-  (h₂ : q ^ 2 + r = 1977) :
-  abs ((a : ℤ) - 22) = 15 ∧ abs ((b : ℤ) - 22) = 28 ∨
-    abs ((a : ℤ) - 22) = 28 ∧ abs ((b : ℤ) - 22) = 15 := by sorry
+namespace Imo1977P5
+
+abbrev solution_set : Set (ℕ×ℕ) := {(7,50), (37, 50), (50, 7), (50, 37)}
+
+theorem _root_.LeanGolf.minif2f.imo_1977_p5
+    (a b q r : ℕ)
+    (hp: 0 < a ∧ 0 < b)
+    (h₀ : r = (a ^ 2 + b ^ 2) % (a + b))
+    (h₁ : q = (a ^ 2 + b ^ 2) / (a + b)) :
+    q ^ 2 + r = 1977 ↔ (a, b) ∈ solution_set := by sorry
