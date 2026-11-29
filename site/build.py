@@ -2,6 +2,8 @@
 """Render the public leaderboard, theorem and user pages, and SVG cards."""
 import argparse
 from collections import defaultdict
+from datetime import datetime, timezone
+import os
 from html import escape
 from pathlib import Path
 import re
@@ -13,6 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from records import characters_saved, current_records, read_history, read_json, totals
 
 
+from standings import (SEED, archive_times, credit_text, day_board, first_records,
+                       initial_records, instant, lead_change, medal_ranks)
+from players import RANK_RULE, medal_shelf, standings_page
+
+
+SITE = "https://rpinho.github.io/lean-golf/"
 REPO = "https://github.com/rpinho/lean-golf"
 STYLESHEET = Path(__file__).with_name("style.css")
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
@@ -29,11 +37,13 @@ def html_page(title, prefix, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <link rel="stylesheet" href="{prefix}style.css">
+<script defer src="{prefix}interactions.js"></script>
 </head>
 <body>
 <header><div class="wrap masthead">
   <a class="brand" href="{prefix}">lean-golf</a>
-  <span>Lean 4 proof leaderboard</span>
+  <nav aria-label="Main"><a href="{prefix}players/">Players</a><a href="{prefix}recent/">Recent changes</a>
+  <a href="{prefix}verify/">Check it yourself</a><a href="{REPO}">GitHub ↗</a></nav>
 </div></header>
 <main class="wrap">{body}</main>
 </body>
@@ -66,9 +76,7 @@ def code(source):
 
 
 def attribution(record):
-    if record.get("agent_model_self_reported") is not True:
-        return ""
-    return " · ".join(escape(record[key]) for key in ("agent", "model") if record.get(key))
+    return escape(credit_text(record))
 
 
 def record_rows(records, titles, prefix):
@@ -224,7 +232,10 @@ def theorem_credit(meta):
             f'<br>{escape(meta["credit"])}</p>')
 
 
-def build(root, out):
+def build(root, out, as_of=None):
+    if as_of is None:
+        epoch = os.environ.get("SOURCE_DATE_EPOCH")
+        as_of = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     records = current_records(root)
     history = read_history(root / "data" / "history.jsonl")
     theorems = root / "theorems"
@@ -257,8 +268,39 @@ def build(root, out):
                     archived_events.add((slug, previous["utc"], previous["pr"]))
                 break
     users = totals(records, history)
+    players = [user for user in users if user["login"] != SEED]
+    ranks = {user["login"]: rank for rank, user in enumerate(players, 1)}
+    first = first_records(records, events_by_slug, archived_events)
+    initial = initial_records(records, history)
+    medals = medal_ranks(players, first, initial, history)
+    change = lead_change(initial, history, archived_records, archive_times(root), as_of)
+    day = day_board(records, history, as_of)
+    for path, rows, daily, prefix in [("players", players, False, "../"),
+                                      ("players/day", day, True, "../../")]:
+        write_page(out / path / "index.html", "Players · Lean Golf", prefix,
+                   standings_page(rows, as_of, daily, prefix))
+    recent = []
+    for event in sorted(history, key=lambda e: instant(e["utc"]), reverse=True):
+        slug = event["slug"]
+        archived = (slug, event["utc"], event["pr"]) in archived_events
+        if archived:
+            item = escape(archived_titles[slug]) + " (archived statement)"
+        elif slug in titles:
+            item = theorem_link(slug, titles[slug], "../")
+        else:
+            item = escape(slug)
+        stamp = instant(event["utc"]).strftime("%Y-%m-%d %H:%M:%S")
+        previous = event["previous"]
+        delta = f'{characters_saved(event)} saved' if previous else "First proof"
+        recent.append((f'<time datetime="{escape(event["utc"])}">{stamp}</time>', item,
+                       user_link(event["holder"], "../"), str(event["score"]), delta))
+    feed = table(("Time (UTC)", "Theorem", "Player", "Characters", "Change"), recent)
+    write_page(out / "recent/index.html", "Recent changes · Lean Golf", "../",
+               '<h1>Recent changes</h1><p class="intro">Accepted records, newest first.</p>'
+               + (feed if recent else "<p>No recorded changes yet.</p>"))
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(STYLESHEET, out / "style.css")
+    shutil.copyfile(STYLESHEET.with_name("interactions.js"), out / "interactions.js")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     seed_rows = []
     for slug, meta in seeds:
@@ -281,18 +323,24 @@ def build(root, out):
                      f'{catalog}</section>' if catalog else "")
     player_rows = [(user_link(row["login"], ""), str(row["records_held"]),
                     str(row["records_ever_set"]), str(row["characters_saved"]), attribution(row))
-                   for row in users]
-    players = table(("Player", "Held", "Ever set", "Characters saved", ATTRIBUTION_HEADER),
-                    player_rows) if users else ""
-    if any(row.get("agent_model_self_reported") for row in users):
-        players = "<p>Agent and model are from each player’s latest record.</p>" + players
+                   for row in players]
+    summary = table(("Player", "Held", "Ever set", "Characters saved", ATTRIBUTION_HEADER),
+                    player_rows) if players else "<p>No players yet.</p>"
+    leader_note = ""
+    if change:
+        former, leader, when = change
+        previous = f' from {user_link(former, "")}' if former else ""
+        leader_note = (f'<p class="lead-note">{user_link(leader, "")} took the lead{previous} '
+                       f'on {when:%Y-%m-%d at %H:%M} UTC.</p>')
     write_page(out / "index.html", "Lean Golf", "", f"""
 <h1>The leaderboard</h1>
-<p>Shortest Lean 4 proofs. Scores count non-whitespace proof characters after comments are stripped.</p>
-<p class="record"><strong>{len(packets) - len(records)}</strong> open · <strong>{len(records)}</strong> records set</p>
+<p class="intro">Shortest Lean 4 proofs. The first valid proof sets a record. A shorter proof takes it.</p>
+<p class="record totals"><strong>{len(packets) - len(records)}</strong> open · <strong>{len(records)}</strong> records set</p>
+{leader_note}
+<section aria-labelledby="players"><div class="section-title"><h2 id="players">Players</h2>
+<a href="players/">Full standings →</a></div><p>{RANK_RULE}</p>{summary}</section>
 {seed_section}
 {group_section}
-<section aria-labelledby="players"><h2 id="players">Players</h2>{players or "<p>No players yet.</p>"}</section>
 """)
 
     for slug, meta in packets.items():
@@ -354,9 +402,15 @@ def build(root, out):
                    if held else "<p>No current records.</p>")
         changes = (table(("Theorem", "Characters", "Saved", "Date"), rows)
                    if rows else "<p>No recorded records.</p>")
+        rank = ranks.get(login)
+        rank_line = (f'<p class="rank-line">Rank <b>#{rank}</b> of {len(players)} players</p>'
+                     if rank else '<p class="rank-line">House seed benchmarks</p>')
+        shelf = (f'<section><h2>Medals</h2>{medal_shelf(medals[login])}</section>' if rank else "")
         write_page(out / "users" / login / "index.html", f"@{login} · Lean Golf", "../../", f"""
 <h1>@{escape(login)}</h1>
+{rank_line}
 <p class="record">{user["records_held"]} held · {user["records_ever_set"]} ever set · {user["characters_saved"]} characters saved</p>
+{shelf}
 <section><h2>Current records</h2>{current}</section>
 <section><h2>Records set</h2>{changes}</section>
 """)
@@ -367,8 +421,9 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     parser.add_argument("--root", type=Path, default=repo)
     parser.add_argument("--out", type=Path, default=repo / "site" / "dist")
+    parser.add_argument("--as-of", type=instant, help="UTC build time (default: now or SOURCE_DATE_EPOCH)")
     args = parser.parse_args()
-    build(args.root, args.out)
+    build(args.root, args.out, args.as_of)
 
 
 if __name__ == "__main__":

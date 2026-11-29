@@ -39,3 +39,68 @@ details pre { margin-top: .6rem; }
 .filters { padding-left: 0; list-style: none; }
 .pagination { margin-top: 1rem; }
 .pagination [aria-current] { font-weight: 700; }
+
+:root {
+  --paper: #101917; --panel: #15211d; --tint: #1b2824; --ink: #f2f7f4;
+  background: var(--paper); color: var(--ink);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --paper: #f6f7f2; --panel: #fff; --tint: #eaf0e8; --ink: #182c24;
+    --mint: #17654a; --muted: #506358; --rule: #c9d4ca;
+  }
+}
+[hidden] { display: none !important; }
+a:hover { color: var(--ink); }
+.masthead, .section-title, .board-tools { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem 1rem; flex-wrap: wrap; }
+.masthead nav, .windows { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
+.masthead nav a { color: var(--muted); text-decoration: none; font-size: .92rem; }
+.masthead nav a:hover { color: var(--mint); text-decoration: underline; }
+.brand { letter-spacing: -.06em; }
+main { padding-block: clamp(1.75rem, 4vw, 3.6rem); }
+h1 { font-size: clamp(2.3rem, 5.5vw, 4.4rem); }
+.intro { max-width: 70ch; font-size: 1.08rem; }
+.totals, .rank-line { padding-block: .9rem; border-block: 1px solid var(--rule); max-width: none; }
+.totals strong, .rank-line b { font-size: 1.6rem; color: var(--mint); }
+.section-title a { font-size: .9rem; }
+table { background: var(--panel); }
+th, tbody tr:hover, pre { background: var(--tint); }
+td a { font-weight: 570; }
+small, .board-tools span { display: block; font-size: .83rem; color: var(--muted); }
+.windows { margin: 1.6rem 0 .8rem; gap: .35rem; }
+.windows a, .action, button { color: var(--mint); font: inherit; cursor: pointer; }
+.windows a, .action { display: inline-block; padding: .45rem .85rem; text-decoration: none; border: 1px solid var(--rule); border-radius: .4rem; }
+.windows a[aria-current], .action:hover { color: var(--paper); background: var(--mint); border-color: var(--mint); }
+.board-tools { margin: 1.7rem 0 .65rem; }
+input { border: 1px solid var(--rule); padding: .45rem .6rem; font: inherit; background: var(--panel); color: var(--ink); border-radius: .3rem; max-width: 12rem; }
+#standings button { border: 0; background: transparent; color: inherit; padding: .2rem 0; font-weight: 650; }
+#standings th[aria-sort="ascending"] button::after { content: " ▴"; }
+#standings th[aria-sort="descending"] button::after { content: " ▾"; }
+#standings td:not(:nth-child(2)), .rank-line { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: .2rem; }
+.medals { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; }
+.medal { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--rule); border-radius: .55rem; background: var(--panel); padding: .6rem .8rem; font-weight: 600; font-size: .9rem; }
+.gold svg { color: #c99828; }
+.silver svg { color: #8596aa; }
+.bronze svg { color: #b77753; }
+.medal small { font-weight: 400; }
+.lead-note { border-left: .2rem solid var(--mint); padding-left: .7rem; }
+section[aria-labelledby="players"] tr { display: grid; grid-template-columns: minmax(9rem,2fr) repeat(3,minmax(5rem,1fr)); }
+section[aria-labelledby="players"] table { display: block; }
+section[aria-labelledby="players"] :is(tbody,thead) { display: block; }
+section[aria-labelledby="players"] td { border: 0; }
+section[aria-labelledby="players"] tbody tr { border-bottom: 1px solid var(--rule); }
+section[aria-labelledby="players"] td:first-child { padding-bottom: 0; }
+section[aria-labelledby="players"] td:last-child { grid-column: 1; grid-row: 2; padding-top: 0; color: var(--muted); font-size: .83rem; }
+section[aria-labelledby="players"] td:last-child:empty::after { content: "Not reported"; }
+section[aria-labelledby="players"] th:last-child { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 1.5rem); }
+  .masthead { gap: .4rem .8rem; }
+  .masthead nav { gap: .4rem .75rem; }
+  th, td { padding: .6rem .5rem; }
+  #standings { font-size: .9rem; }
+  .board-tools label { display: grid; gap: .25rem; }
+  section[aria-labelledby="players"] tr { grid-template-columns: minmax(6rem,1.4fr) repeat(3,minmax(3rem,1fr)); }
+}
