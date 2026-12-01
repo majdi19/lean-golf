@@ -65,3 +65,4 @@
 {"holder": "majdi19", "pr": 77, "previous": null, "score": 1005, "slug": "compfiles-imo2000_p2", "utc": "2026-12-01T16:54:28Z"}
 {"holder": "majdi19", "pr": 79, "previous": null, "score": 844, "slug": "compfiles-imo1977_p6", "utc": "2026-12-01T16:54:55Z"}
 {"holder": "majdi19", "pr": 81, "previous": {"holder": "rpinho", "pr": 4, "score": 10, "utc": "2026-11-28T13:59:51Z"}, "score": 6, "slug": "minif2f-amc12a_2009_p2", "utc": "2026-12-01T16:55:50Z"}
+{"holder": "majdi19", "pr": 80, "previous": {"holder": "rpinho", "pr": 1, "score": 8, "utc": "2026-11-27T23:41:51Z"}, "score": 3, "slug": "minif2f-mathd_numbertheory_101", "utc": "2026-12-01T16:56:20Z"}
