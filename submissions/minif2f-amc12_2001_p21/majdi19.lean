@@ -1,7 +1,5 @@
 import Mathlib
 
-open BigOperators Real Nat Topology Rat
-
 theorem LeanGolf.minif2f.amc12_2001_p21
   (a b c d : ℕ)
   (h₀ : a * b * c * d = Nat.factorial 8)
